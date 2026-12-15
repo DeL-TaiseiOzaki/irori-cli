@@ -1,5 +1,115 @@
 # Progress
 
+## 2026-12-16: local desktop package implementation
+
+`feat/desktop-integration-bundles` adds self-contained Claude MCPB and ChatGPT
+local-plugin ZIP generation on top of the incur CLI. See
+[plan 003](docs/plans/003-desktop-packages.md) and
+[desktop package setup](docs/DESKTOP-PACKAGES.md). It also distinguishes a
+stopped desktop descriptor from an incompatible run bridge, retaining the
+grant for restart instead of suggesting a new connection.
+
+Build, all 44 CLI/artifact tests and both actual-irori compatibility cases
+passed. Extracted archives initialize stdio MCP, list five tools and call
+info using a disposable descriptor. Schema/portable-command validation, exact
+production dependencies, Node-version handling and output preservation passed.
+No real providers or vendor clients were run. The first 0.2.0 release remains
+unpublished; coordinate both CLI PRs before building final release artifacts.
+
+The desktop feature passed its full verification, all three UI groups and
+Linux/Windows packaging. Its Mac arm64 package job twice failed to acquire a
+hosted runner and was cancelled without executing code. Another rerun is
+queued. The CLI checkpoint head has the same Mac capacity blocker; Linux and
+Windows checks passed. Do not merge/publish past these missing gates or alter
+platform/runtime versions to hide them.
+
+
+## [2026-12-15-205638](.local/agents/checkpoints/2026-12-15-205638.md)
+
+## Desktop jobs and incur checkpoint
+
+The owner requested a checkpoint and continuation toward external-agent use
+of irori. irori-cli remains an independent submodule, with its own release.
+Use incur 0.12.1 as the CLI foundation and preserve the v0.1 run bridge.
+
+Completed on `feat/incur-desktop-jobs` (`8e97578`): typed info and native-job
+start/get/wait/cancel, JSON/schema/LLM discovery, five stdio MCP tools, private
+desktop descriptors, startup-bound MCP authorization, and legacy compatibility.
+The matching irori branch `feat/external-desktop-jobs` (`f217f5a`) adds explicit
+workspace/local-vault grants, settings create/revoke/recent results, durable
+idempotent jobs and dedicated normal AgentService conversations. See
+[plan 002](docs/plans/002-incur-desktop-jobs.md) and
+[the integration guide](docs/INTEGRATIONS.md).
+
+- [CLI PR #5](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/5) is open;
+  Linux, macOS and Windows CI all passed. Design-only PR #4 is superseded.
+- [Desktop PR #480](https://github.com/DeL-TaiseiOzaki/irori/pull/480) is open;
+  full verification, all three UI groups, Linux and Windows packaging passed.
+  Its macOS package job was cancelled and the aggregate is failed. Inspect
+  the runner evidence and rerun it before integration.
+- Local CLI build and 35 tests, both real-source compatibility cases, MCP
+  doctor, package installation and real disposable Electron metadata access
+  passed. Twelve new desktop/native fixture tests and three local UI smokes
+  passed. No real model, provider account or vendor app was exercised.
+- Full local desktop tests: 951 total, 919 pass, 28 fail, 4 skip. Nineteen
+  SSH socket-length failures, seven task Git-boundary/config failures and
+  two timeouts remain in this environment; normal-runner CI passed its full
+  suite. Do not weaken tests or claim the local full run passed.
+
+At this checkpoint the public CLI is still v0.1.0. Next: finish the desktop
+macOS gate, keep the two feature PRs and versions coordinated, then complete
+integration/distribution under the owner's existing merge/publication intent.
+Update dev-irori pins in its own PR only after module merges. The primary
+workspace has an older root checkout with unrelated irori pin drift: use the
+existing integration worktree for a clean root pin PR and preserve that drift.
+
+Claude/ChatGPT can use the new local stdio MCP entry point where supported.
+Packaged vendor installers, real Duet/Dots connected-computer delegation,
+remote transport and offline delivery remain separate work. Do not run
+real-provider acceptance or change personal client/account settings without
+separate authorization.
+
+## 2026-12-16: incur and desktop-owned job implementation
+
+The next feature is implemented on `feat/incur-desktop-jobs`, paired with
+irori `feat/external-desktop-jobs`. See [plan 002](docs/plans/002-incur-desktop-jobs.md).
+incur 0.12.1 now owns typed command discovery, output and stdio MCP. `info` and
+`jobs start/get/wait/cancel` use explicit desktop grants; the legacy run bridge
+remains compatible. The desktop settings create/revoke connections and show
+job outcomes; native work uses ordinary dedicated vault conversations.
+
+Verified: build and all 35 CLI tests; both actual-irori compatibility cases
+(legacy bridge and desktop/native/MCP); MCP doctor with five tools and no
+warnings; and installation of the packed tarball followed by metadata access
+to a real disposable Electron desktop grant. All native-agent checks use a
+protocol stand-in. No model or vendor desktop/mobile app was exercised.
+
+These source changes are not yet a published 0.2 release. The public 0.1.0
+assets remain unchanged. Real provider execution, vendor desktop installations,
+Duet/Dots device delegation and a remote connector remain unverified or future
+work. Fixture/protocol checks must not be presented as those acceptances.
+
+
+## 2026-12-16: desktop and Personal-agent integration design
+
+Resumed from the published 0.1.0 checkpoint. The released-source macOS CI was
+rerun successfully; [attempt 2](https://github.com/DeL-TaiseiOzaki/irori-cli/actions/runs/49505669168)
+now reports success, closing the previous runner-capacity follow-up.
+
+Current research, target setup flows and the first implementation boundary are
+in [INTEGRATIONS](docs/INTEGRATIONS.md), the
+[dated report](docs/research/2026-12-16-agent-surfaces.md), and the
+[external-session proposal](docs/proposals/001-external-desktop-session.md).
+Native connected-computer delegation is a candidate first mobile route;
+desktop-only plugins do not automatically become mobile/cloud tools.
+
+A disposable probe of real irori `AgentService` confirmed idle vault-job
+start, prompt acceptance, polling, permission/question waits, independent
+cancellation and completion with a provider protocol stand-in. This does not
+verify a production session service, real provider execution or vendor-client
+installation. The next change is the explicitly granted desktop session and
+dedicated-job service in irori, followed by its CLI/MCP clients.
+
 ## [2026-12-15-095025](.local/agents/checkpoints/2026-12-15-095025.md)
 
 ## irori-cli 0.1.0 published

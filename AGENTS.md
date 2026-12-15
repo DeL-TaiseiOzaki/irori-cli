@@ -1,8 +1,8 @@
 # irori-cli contributor contract
 
 irori-cli is an independent TypeScript repository. It is a client of irori's
-existing command bridge; irori owns command parsing, host operations, vault
-scope, confirmations and agent execution. Do not duplicate those operations
+desktop job service and existing run-scoped command bridge; irori owns command
+parsing, host operations, vault scope, confirmations and agent execution. Do not duplicate those operations
 or import irori's Electron application into the distributed CLI.
 
 When working inside dev-irori, follow its workspace AGENTS.md and shared agent

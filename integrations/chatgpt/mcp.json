@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "irori": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/start.cjs",
+        "--connection",
+        "irori-chatgpt",
+        "--mcp"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

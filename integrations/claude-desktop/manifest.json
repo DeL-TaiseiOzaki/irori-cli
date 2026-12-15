@@ -1,0 +1,44 @@
+{
+  "manifest_version": "0.3",
+  "name": "irori-jobs",
+  "display_name": "irori Jobs",
+  "version": "0.2.0",
+  "description": "Submit and inspect native vault jobs in your running irori desktop.",
+  "author": {
+    "name": "DeL-TaiseiOzaki"
+  },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server/start.cjs",
+    "mcp_config": {
+      "command": "${user_config.node_path}",
+      "args": [
+        "${__dirname}/server/start.cjs",
+        "--connection-file",
+        "${user_config.connection_file}",
+        "--mcp"
+      ]
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": {
+      "node": "^24.15.0 || >=26.0.0"
+    }
+  },
+  "user_config": {
+    "node_path": {
+      "type": "file",
+      "title": "Node.js executable",
+      "description": "Absolute path to Node.js ^24.15.0 or >=26.0.0. Do not select npm or a shell wrapper.",
+      "required": true
+    },
+    "connection_file": {
+      "type": "file",
+      "title": "irori connection file",
+      "description": "Select the private desktop connection file shown in irori Settings > External tools. Credentials stay in this file.",
+      "required": true
+    }
+  }
+}

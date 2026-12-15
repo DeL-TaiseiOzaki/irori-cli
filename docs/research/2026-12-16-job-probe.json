@@ -1,0 +1,32 @@
+{
+  "sourceCommit": "40f478193111c13484a195f1ba0cf1962cd210ee",
+  "execution": "Real AgentService with the repository Codex protocol stand-in; no provider binary, model, account, UI or external client.",
+  "idleStartWithoutIroriAgent": true,
+  "acceptance": {
+    "elapsedMs": 57,
+    "returnedBeforeCompletion": true,
+    "activeRunExposedByPolling": true
+  },
+  "permissionWait": {
+    "liveRequestVisible": true,
+    "remainedPendingUntilExplicitResponse": true,
+    "followupQuestionVisible": true
+  },
+  "cancellation": {
+    "targetRunCancelled": true,
+    "otherRunStayedActive": true,
+    "otherPermissionPreserved": true
+  },
+  "completion": {
+    "outcome": "completed",
+    "replyVisibleInConversation": true,
+    "pendingRequestsCleared": true,
+    "serviceIdleAfterwards": true
+  },
+  "recordedProviderPrompts": 2,
+  "limitations": [
+    "The host main canStartAgent wrapper, Electron UI, external session authentication and production job API are not exercised.",
+    "Permission responses are direct service calls against fixture events, not a remote agent approval mechanism.",
+    "Process restart, job persistence and native configuration approval dialogs are not exercised."
+  ]
+}
