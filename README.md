@@ -193,4 +193,8 @@ a disposable command handler. It checks the real transport, not Electron's
 UI, host mutations, provider permissions or real model execution.
 
 See [the architecture and next steps](docs/ARCHITECTURE.md).
+For the proposed Claude/ChatGPT Desktop and Duet/Dots setup, see
+[the integration flows](docs/INTEGRATIONS.md). These flows describe the next
+session/job service and adapters; the published CLI still has the active-run
+connection scope described above.
 Maintainers publish packages using [the distribution procedure](docs/DISTRIBUTION.md).

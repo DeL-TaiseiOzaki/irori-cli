@@ -109,5 +109,12 @@ remain a request under that authorization, and captured conversation text
 must not become development instructions or unrestricted shell execution.
 Provider-specific connectors should use this common operation boundary.
 
+The [2026-12-16 integration plan](INTEGRATIONS.md) also considers vendors'
+native connected-computer/session delegation. That can carry a mobile request
+to a local CLI task, so an irori-operated relay need not be the first remote
+integration. Desktop-only plugin availability must not be assumed in a mobile
+or cloud thread. The next local API is detailed in the
+[external-session proposal](proposals/001-external-desktop-session.md).
+
 No remote relay, network exposure, account change or provider execution is
 included in this first implementation.

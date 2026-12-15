@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-16: desktop and Personal-agent integration design
+
+Resumed from the published 0.1.0 checkpoint. The released-source macOS CI was
+rerun successfully; [attempt 2](https://github.com/DeL-TaiseiOzaki/irori-cli/actions/runs/49505669168)
+now reports success, closing the previous runner-capacity follow-up.
+
+Current research, target setup flows and the first implementation boundary are
+in [INTEGRATIONS](docs/INTEGRATIONS.md), the
+[dated report](docs/research/2026-12-16-agent-surfaces.md), and the
+[external-session proposal](docs/proposals/001-external-desktop-session.md).
+Native connected-computer delegation is a candidate first mobile route;
+desktop-only plugins do not automatically become mobile/cloud tools.
+
+A disposable probe of real irori `AgentService` confirmed idle vault-job
+start, prompt acceptance, polling, permission/question waits, independent
+cancellation and completion with a provider protocol stand-in. This does not
+verify a production session service, real provider execution or vendor-client
+installation. The next change is the explicitly granted desktop session and
+dedicated-job service in irori, followed by its CLI/MCP clients.
+
 ## [2026-12-15-095025](.local/agents/checkpoints/2026-12-15-095025.md)
 
 ## irori-cli 0.1.0 published
