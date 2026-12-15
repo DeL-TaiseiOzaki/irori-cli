@@ -14,10 +14,22 @@ Always-on desktop control and access from a Personal agent while away from
 the computer are the next design steps. There is no remote service, mobile
 connector, automatic desktop discovery or MCP server in this version.
 
-## Install from source
+## Install
 
 Requires Node.js `^24.15.0 || >=26.0.0`, matching irori's runtime baseline.
-There is no npm publication yet.
+The GitHub Release package includes the compiled CLI and has no runtime npm
+dependencies. Install the first release directly:
+
+```sh
+npm install --global https://github.com/DeL-TaiseiOzaki/irori-cli/releases/download/v0.1.0/irori-cli-0.1.0.tgz
+irori-cli --version
+irori-cli --help
+```
+
+The release also includes `SHA256SUMS` for checking a downloaded package.
+There is no npm registry publication yet.
+
+### From source
 
 ```sh
 git clone https://github.com/DeL-TaiseiOzaki/irori-cli.git
@@ -181,3 +193,4 @@ a disposable command handler. It checks the real transport, not Electron's
 UI, host mutations, provider permissions or real model execution.
 
 See [the architecture and next steps](docs/ARCHITECTURE.md).
+Maintainers publish packages using [the distribution procedure](docs/DISTRIBUTION.md).
