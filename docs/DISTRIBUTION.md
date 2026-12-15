@@ -1,0 +1,65 @@
+# Distribution
+
+irori-cli is distributed as a compiled npm tarball attached to a GitHub
+Release in this repository. The package requires Node.js but has no runtime
+npm dependencies. Installing it does not require an npm registry account.
+There is no automatic release or registry publication workflow.
+
+## Prepare a release
+
+1. Merge the reviewed changes into `main` after the Linux, macOS and Windows
+   checks pass. Leave feature branches on GitHub.
+2. Check out the exact merged commit with a clean worktree. Confirm that
+   `package.json` and `package-lock.json` declare the intended version. A
+   subsequent release needs a new version committed through a pull request;
+   do not replace an existing tag or asset.
+3. Install development dependencies with `npm ci`. Run `npm pack
+   --pack-destination <task-work-folder>`; its `prepack` script compiles the
+   distributable. Run `npm test` against that build. When a local irori
+   checkout is available, run `IRORI_SOURCE=<checkout> npm run test:irori` for
+   real bridge transport compatibility with a disposable handler.
+4. Install the tarball into a disposable prefix with `npm install --prefix
+   <fixture> --omit=dev <tarball>`. Run the installed executable's `--version`
+   and `--help` commands. Inspect the archive to ensure it includes `dist/`
+   and excludes credentials, connection files, fixtures and dependencies.
+5. Create `SHA256SUMS` beside the tarball, with its SHA-256 hash and filename.
+   Prepare release notes stating what works, the run-scoped connection limit,
+   the exact source commit, verification performed and the install command.
+
+Keep generated files and release trials in the containing workspace's task
+work folder, or `contents/work/release/` in a standalone checkout. Never use
+user vaults or real provider runs for these package checks.
+
+## Publish and verify
+
+Create `v<version>` at the exact verified commit, attach the tarball and
+`SHA256SUMS`, then publish the release. For example, from this repository:
+
+```sh
+gh release create v<version> <tarball> <SHA256SUMS> \
+  --target <full-commit-sha> --title 'irori-cli <version>' \
+  --notes-file <release-notes-file>
+```
+
+Download the published assets into another disposable folder, verify their
+checksum against the locally tested tarball, and install the downloaded
+tarball. Confirm the installed version and help again. Confirm the release
+tag resolves to the verified source commit and that `main` checks passed.
+
+The public install command for 0.1.0 is:
+
+```sh
+npm install --global https://github.com/DeL-TaiseiOzaki/irori-cli/releases/download/v0.1.0/irori-cli-0.1.0.tgz
+```
+
+When the workspace pin needs updating after a merge, do it in dev-irori's own
+pull request with `git submodule update --remote irori-cli`. Package releases
+belong here; dev-irori itself publishes nothing.
+
+## Future registry publication
+
+Publishing the unscoped `irori-cli` name to npm requires confirming the name
+and the publishing account's ownership or access. Use an existing authorized
+account or trusted-publishing setup; do not change accounts or credentials
+incidentally. GitHub Release publication does not imply npm registry
+publication, and the README should identify the actual available route.
