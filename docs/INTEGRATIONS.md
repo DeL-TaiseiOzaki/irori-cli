@@ -1,9 +1,9 @@
 # Desktop and Personal-agent integration
 
 Status: researched on 2026-12-16. The persistent local connection, native jobs,
-incur CLI and stdio MCP entry point are implemented for the 0.2 development
-version on feature branches. Published 0.1.0 assets still use an active irori
-run. Vendor desktop/mobile installations and packaged adapters remain unverified.
+incur CLI and stdio MCP entry point are implemented in CLI 0.2 with irori
+0.3.54 preview 1 or later. The older CLI 0.1 uses an active irori run.
+Vendor desktop/mobile installations and packaged adapters remain unverified.
 See the [implementation plan](plans/002-incur-desktop-jobs.md) and [README](../README.md).
 
 ## The intended experience
@@ -59,7 +59,7 @@ the local-task route must be tested separately from cloud connector access.
 
 ## First-time local setup
 
-1. Build the matching irori external-tools feature and irori-cli 0.2 source.
+1. Install irori 0.3.54 preview 1 or later and irori-cli 0.2.0.
 2. In irori Settings → External tools, create a connection and select its
    workspace and explicit local vaults. Enable jobs and choose a native CLI
    and access mode if work is wanted. Metadata-only is the default.

@@ -2,7 +2,7 @@
 
 ## Two connection lifetimes
 
-The 0.2 development CLI uses incur 0.12.1 for typed command definitions,
+The 0.2 CLI uses incur 0.12.1 for typed command definitions,
 help/output, agent discovery and stdio MCP. Application behavior remains in
 irori. There are two deliberately separate connection kinds:
 
@@ -119,9 +119,9 @@ storage is independent of the person's vaults and agent configuration.
 
 ## Deployment boundary
 
-The new local job API is implemented on feature branches, alongside this
-client, and requires both matching builds. Public 0.1.0 assets still provide
-only the run bridge described above. Existing scripts keep that wire contract;
+The local job API requires irori 0.3.54 preview 1 or later, alongside this
+0.2 client. The older 0.1.0 assets provide only the run bridge described above.
+Existing scripts keep that wire contract;
 incur does not reinterpret arbitrary forwarded command arguments.
 
 No vendor settings are installed automatically. incur's explicit `mcp add`

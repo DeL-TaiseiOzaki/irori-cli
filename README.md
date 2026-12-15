@@ -1,7 +1,7 @@
 # irori-cli
 
 Operate [irori](https://github.com/DeL-TaiseiOzaki/irori) from another local
-agent, shell or MCP client. The 0.2 development version uses
+agent, shell or MCP client. Version 0.2 uses
 [incur](https://github.com/wevm/incur) for typed commands, help, structured
 output, agent discovery and stdio MCP.
 
@@ -10,36 +10,39 @@ agent request is running. Choose its workspace and local vaults in irori,
 then inspect metadata or submit dedicated native vault-agent jobs. irori owns
 execution, Schema, configuration review and native permissions.
 
-**Release status:** the public GitHub Release is still
-[v0.1.0](https://github.com/DeL-TaiseiOzaki/irori-cli/releases/tag/v0.1.0),
-which supports the active-run bridge only. The desktop/job/MCP commands below
-require this 0.2 source build and the matching irori external-tools build.
-There is no npm registry publication yet.
+**Desktop compatibility:** persistent connections and native jobs require
+irori **0.3.54 preview 1 or later** with Settings → External tools. The older
+run-bridge commands still work with earlier compatible desktops. No npm
+registry publication is configured.
 
-## Install this development version
+## Install
 
 Requires Node.js `^24.15.0 || >=26.0.0`, matching irori's runtime baseline.
+Install the compiled GitHub Release package:
 
 ```sh
-git clone https://github.com/DeL-TaiseiOzaki/irori-cli.git
-cd irori-cli
-# Check out the feature PR while 0.2 is under review.
-npm ci
-npm run build
-npm link
+npm install --global https://github.com/DeL-TaiseiOzaki/irori-cli/releases/download/v0.2.0/irori-cli-0.2.0.tgz
 irori-cli --version
 irori-cli --help
 ```
 
-Without `npm link`, use `node /absolute/path/to/irori-cli/dist/main.js`.
+The release includes `SHA256SUMS`. The package has a pinned incur runtime
+dependency, which npm installs. It needs no npm registry account.
 The executable is named `irori-cli` to coexist with irori's own agent command.
-The 0.2 package has a pinned incur runtime dependency; npm installs it.
 
-The published 0.1.0 can still be installed separately:
+### From source
 
 ```sh
-npm install --global https://github.com/DeL-TaiseiOzaki/irori-cli/releases/download/v0.1.0/irori-cli-0.1.0.tgz
+git clone https://github.com/DeL-TaiseiOzaki/irori-cli.git
+cd irori-cli
+npm ci
+npm run build
+npm link
 ```
+
+Without `npm link`, use `node /absolute/path/to/irori-cli/dist/main.js`.
+The older [v0.1.0](https://github.com/DeL-TaiseiOzaki/irori-cli/releases/tag/v0.1.0)
+assets remain available for active-run bridge use.
 
 ## Create a desktop connection
 

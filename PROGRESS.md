@@ -1,5 +1,50 @@
 # Progress
 
+## [2026-12-15-205638](.local/agents/checkpoints/2026-12-15-205638.md)
+
+## Desktop jobs and incur checkpoint
+
+The owner requested a checkpoint and continuation toward external-agent use
+of irori. irori-cli remains an independent submodule, with its own release.
+Use incur 0.12.1 as the CLI foundation and preserve the v0.1 run bridge.
+
+Completed on `feat/incur-desktop-jobs` (`8e97578`): typed info and native-job
+start/get/wait/cancel, JSON/schema/LLM discovery, five stdio MCP tools, private
+desktop descriptors, startup-bound MCP authorization, and legacy compatibility.
+The matching irori branch `feat/external-desktop-jobs` (`f217f5a`) adds explicit
+workspace/local-vault grants, settings create/revoke/recent results, durable
+idempotent jobs and dedicated normal AgentService conversations. See
+[plan 002](docs/plans/002-incur-desktop-jobs.md) and
+[the integration guide](docs/INTEGRATIONS.md).
+
+- [CLI PR #5](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/5) is open;
+  Linux, macOS and Windows CI all passed. Design-only PR #4 is superseded.
+- [Desktop PR #480](https://github.com/DeL-TaiseiOzaki/irori/pull/480) is open;
+  full verification, all three UI groups, Linux and Windows packaging passed.
+  Its macOS package job was cancelled and the aggregate is failed. Inspect
+  the runner evidence and rerun it before integration.
+- Local CLI build and 35 tests, both real-source compatibility cases, MCP
+  doctor, package installation and real disposable Electron metadata access
+  passed. Twelve new desktop/native fixture tests and three local UI smokes
+  passed. No real model, provider account or vendor app was exercised.
+- Full local desktop tests: 951 total, 919 pass, 28 fail, 4 skip. Nineteen
+  SSH socket-length failures, seven task Git-boundary/config failures and
+  two timeouts remain in this environment; normal-runner CI passed its full
+  suite. Do not weaken tests or claim the local full run passed.
+
+At this checkpoint the public CLI is still v0.1.0. Next: finish the desktop
+macOS gate, keep the two feature PRs and versions coordinated, then complete
+integration/distribution under the owner's existing merge/publication intent.
+Update dev-irori pins in its own PR only after module merges. The primary
+workspace has an older root checkout with unrelated irori pin drift: use the
+existing integration worktree for a clean root pin PR and preserve that drift.
+
+Claude/ChatGPT can use the new local stdio MCP entry point where supported.
+Packaged vendor installers, real Duet/Dots connected-computer delegation,
+remote transport and offline delivery remain separate work. Do not run
+real-provider acceptance or change personal client/account settings without
+separate authorization.
+
 ## 2026-12-16: incur and desktop-owned job implementation
 
 The next feature is implemented on `feat/incur-desktop-jobs`, paired with
