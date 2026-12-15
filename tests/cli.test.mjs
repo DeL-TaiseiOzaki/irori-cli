@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { watch } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import assert from 'node:assert/strict';
-import {
+import fsPromises, {
   chmod,
   mkdir,
   readFile,
@@ -389,21 +389,34 @@ test('cancelling connection publication leaves no saved capability', async (t) =
     (error) => error.code === 'CANCELLED',
   );
   await mkdir(directory, { mode: 0o700 });
-  const controller = new AbortController();
-  const watcher = watch(directory, (_, name) => {
-    if (name?.toString().startsWith('.')) controller.abort();
-  });
-  try {
-    await assert.rejects(
-      saveConnection(directory, 'cancelled', connection, controller.signal),
-      (error) => error.code === 'CANCELLED',
+  // Deliver the abort at real filesystem completion boundaries. Watch notifications
+  // may arrive after the entire operation on macOS and cannot schedule this test.
+  for (const operation of ['writeFile', 'link']) {
+    const controller = new AbortController();
+    const original = fsPromises[operation];
+    const intercepted = t.mock.method(
+      fsPromises,
+      operation,
+      async (...args) => {
+        const result = await original(...args);
+        controller.abort();
+        return result;
+      },
     );
-    await assert.rejects(
-      readConnection(directory, 'cancelled'),
-      /No saved|Cannot open/,
-    );
-  } finally {
-    watcher.close();
+    syncBuiltinESMExports();
+    try {
+      await assert.rejects(
+        saveConnection(directory, 'cancelled', connection, controller.signal),
+        (error) => error.code === 'CANCELLED',
+      );
+      await assert.rejects(
+        readConnection(directory, 'cancelled'),
+        /No saved|Cannot open/,
+      );
+    } finally {
+      intercepted.mock.restore();
+      syncBuiltinESMExports();
+    }
   }
 });
 
