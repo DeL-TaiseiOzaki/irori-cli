@@ -1,8 +1,15 @@
 # Proposal 001: a desktop-owned external session and native-agent jobs
 
-Status: proposed, 2026-12-16. This describes a future protocol, not the current
-0.1.0 bridge. Owning implementations are irori for the desktop service and
-irori-cli for its clients, adapters and distribution.
+Status: accepted design, 2026-12-16; implemented on the matching irori and
+irori-cli feature branches in [plan 002](../plans/002-incur-desktop-jobs.md).
+This proposal preserves the original rationale and preliminary choices below.
+The actual first implementation creates the grant directly in desktop settings
+and writes a private authenticated descriptor (not a public discovery file).
+The grant has `agent`, `access` and `allowJobs` instead of arbitrary operations.
+There is no separate pairing handshake or artifact-reference API yet. incur
+provides the typed CLI/MCP entry point. See the current README and desktop
+external-tools documentation for the exact shipped contract. Published 0.1.0
+still contains only the older run bridge.
 
 ## Decision to implement next
 

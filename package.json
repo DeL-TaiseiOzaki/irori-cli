@@ -1,7 +1,7 @@
 {
   "name": "irori-cli",
-  "version": "0.1.0",
-  "description": "Use irori's existing agent commands from another local tool",
+  "version": "0.2.0",
+  "description": "Operate irori desktop jobs from external agents and scripts",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -28,5 +28,8 @@
   "devDependencies": {
     "@types/node": "24.13.4",
     "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "incur": "0.12.1"
   }
 }

@@ -22,7 +22,7 @@ test('local help and version work without an irori connection', async () => {
   assert.match(local.stdout, /not a remote or always-on/);
   const version = await cli(['--json', '--version']);
   assert.equal(version.code, 0);
-  assert.equal(JSON.parse(version.stdout).report, '0.1.0');
+  assert.equal(JSON.parse(version.stdout).report, '0.2.0');
 });
 
 test('forwards Unicode arguments, host options and cwd without shell interpretation', async (t) => {

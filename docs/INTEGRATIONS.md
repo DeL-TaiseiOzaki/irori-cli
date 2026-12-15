@@ -1,9 +1,10 @@
 # Desktop and Personal-agent integration
 
-Status: proposed deployment and implementation plan, researched on 2026-12-16.
-The published 0.1.0 CLI still uses an active irori agent run's connection.
-The persistent connection, job commands, MCP adapter and plugin packages below
-are planned interfaces, not features of 0.1.0.
+Status: researched on 2026-12-16. The persistent local connection, native jobs,
+incur CLI and stdio MCP entry point are implemented for the 0.2 development
+version on feature branches. Published 0.1.0 assets still use an active irori
+run. Vendor desktop/mobile installations and packaged adapters remain unverified.
+See the [implementation plan](plans/002-incur-desktop-jobs.md) and [README](../README.md).
 
 ## The intended experience
 
@@ -24,7 +25,7 @@ offline delivery is not implied by a persistent connection.
 
 ## Choose the entry point for each surface
 
-| Surface | Documented integration mechanism | Proposed irori route | Evidence still needed |
+| Surface | Documented integration mechanism | irori route | Evidence still needed |
 | --- | --- | --- | --- |
 | Claude Desktop chat | A local MCP desktop extension, installable as `.mcpb` | Extension → local MCP adapter → desktop session | Packaged extension and real desktop installation |
 | ChatGPT Desktop local work | A plugin with local skills/programs or a local stdio MCP server | Plugin → CLI or MCP adapter → desktop session | Real local thread; public local-MCP submission eligibility |
@@ -56,26 +57,31 @@ online with ChatGPT open. Access to plugins depends on the execution environment
 the local-task route must be tested separately from cloud connector access.
 [Dots computers and apps](https://learn.chatgpt.com/docs/dots/computers-and-apps).
 
-## Proposed first-time setup
+## First-time local setup
 
-1. In irori, open the planned external-tools settings and add a named
-   connection, such as “Claude Desktop” or “Dots local task.” Select its
-   workspace, allowed vaults and whether it may request native-agent jobs.
-2. Install the appropriate local adapter. The Claude route is a desktop
-   extension; the ChatGPT route is a local plugin or a skill in the local
-   task's environment. Bundled Node runtime compatibility must be checked
-   against irori-cli's declared Node baseline, rather than assumed.
-3. The adapter requests pairing locally. The person reviews its connection
-   label and selected vaults in irori. The credential is stored privately on
-   that computer; the person does not paste a bridge token into a chat.
-4. Ask the tool to show the workspace it can address, then submit a small
-   disposable-vault task. Review the resulting conversation in irori.
-5. For mobile use, separately enable the vendor's computer/session connection
-   and ask the Personal agent to use that computer's local task. The irori
-   grant and the vendor's device permission are separate controls.
+1. Build the matching irori external-tools feature and irori-cli 0.2 source.
+2. In irori Settings → External tools, create a connection and select its
+   workspace and explicit local vaults. Enable jobs and choose a native CLI
+   and access mode if work is wanted. Metadata-only is the default.
+3. On this same computer run `irori-cli --connection <name> info --json`.
+   For a custom app profile, use the absolute descriptor path shown in
+   settings with `--connection-file`. No token is pasted into chat.
+4. Configure a local stdio MCP client with the installed absolute Node/CLI
+   paths and `--connection <name> --mcp`, or let a local task call the CLI.
+   The README contains the exact configuration shape. incur offers explicit
+   `mcp add` / `skills add` helpers for supported clients, but no settings
+   are changed automatically. Packaged `.mcpb`/ChatGPT installers are not included.
+5. Inspect granted metadata first, then submit a small disposable-vault task
+   with a stable request key. Review its dedicated conversation and any
+   permissions in irori. Revoke access from the same settings screen.
+6. For mobile use, separately connect the vendor's computer/session and ask
+   the Personal agent to use a local task on the irori computer. The vendor's
+   device permission and the irori grant are separate controls. Test actual
+   delegated-tool availability on that device; local MCP inheritance is not implied.
 
-These are target product steps. The external-tools settings and adapter
-installers have not been implemented or exercised on the person's device.
+The local desktop UI/HTTP and CLI/MCP paths are covered by disposable tests.
+This does not establish actual Claude Desktop, ChatGPT Desktop, Duet or Dots
+installation. Those are the next environment-dependent acceptance steps.
 
 ## A task from a mobile conversation
 
@@ -102,7 +108,7 @@ sequenceDiagram
 ```
 
 The diagram's vendor delegation is supported at the product-mechanism level;
-the complete irori route remains to be implemented and tested. Tool-call
+the vendor-delegated irori route still needs real-device acceptance. Tool-call
 disconnects do not become job cancellation. A request key prevents a repeated
 submission from creating duplicate work after a lost response.
 
@@ -140,7 +146,8 @@ check them before choosing production hosting.
    transport and cloud MCP entry point, then test device-offline and duplicate
    delivery behavior before publishing a connector.
 
-The first API and implementation seams are in the
-[external-session proposal](proposals/001-external-desktop-session.md).
+The initial API rationale is in the
+[external-session proposal](proposals/001-external-desktop-session.md);
+[plan 002](plans/002-incur-desktop-jobs.md) records implementation and limits.
 The [dated research report](research/2026-12-16-agent-surfaces.md) distinguishes
 officially documented capabilities from observations and open questions.

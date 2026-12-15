@@ -1,8 +1,10 @@
 # Distribution
 
 irori-cli is distributed as a compiled npm tarball attached to a GitHub
-Release in this repository. The package requires Node.js but has no runtime
-npm dependencies. Installing it does not require an npm registry account.
+Release in this repository. The package requires Node.js. Version 0.1 has no
+runtime dependencies; the 0.2 development package depends on pinned incur,
+which npm resolves during installation. Installing a release tarball does not
+require an npm registry account.
 There is no automatic release or registry publication workflow.
 
 ## Prepare a release
@@ -23,7 +25,7 @@ There is no automatic release or registry publication workflow.
    and `--help` commands. Inspect the archive to ensure it includes `dist/`
    and excludes credentials, connection files, fixtures and dependencies.
 5. Create `SHA256SUMS` beside the tarball, with its SHA-256 hash and filename.
-   Prepare release notes stating what works, the run-scoped connection limit,
+   Prepare release notes stating what works, required desktop compatibility and connection scope,
    the exact source commit, verification performed and the install command.
 
 Keep generated files and release trials in the containing workspace's task

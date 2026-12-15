@@ -83,19 +83,53 @@ export async function readConnection(
   directory: string,
   name: string,
 ): Promise<Connection> {
-  fileName(directory, name);
+  const data = (await readConnectionData(
+    directory,
+    name,
+  )) as Partial<Connection>;
+  if (
+    !data ||
+    data.version !== 1 ||
+    typeof data.address !== 'string' ||
+    typeof data.cwd !== 'string' ||
+    !path.isAbsolute(data.cwd) ||
+    typeof data.createdAt !== 'string'
+  )
+    throw new CliError(
+      'CONNECTION',
+      'The connection file is invalid or is not a legacy run connection.',
+    );
+  bridgeAddress(data.address);
+  return data as Connection;
+}
+
+/** Read private descriptor data without exposing it in an error or a command report. */
+export async function readConnectionData(
+  directory: string,
+  name: string,
+): Promise<unknown> {
+  return readConnectionFile(fileName(directory, name));
+}
+
+/** An explicit descriptor path receives the same private-file checks as named connections. */
+export async function readConnectionFile(file: string): Promise<unknown> {
+  if (!path.isAbsolute(file))
+    throw new CliError('USAGE', 'A connection file must be an absolute path.');
+  const directory = path.dirname(file);
+  const name = path.basename(file);
   const canonical = await directoryReady(directory);
   if (!canonical)
     throw new CliError(
       'CONNECTION',
-      `No saved connection named "${name}". Run "irori-cli bridge save ${name}" inside an active irori run.`,
+      `No saved connection named "${name}". Create a desktop connection in irori or save an active agent-run bridge.`,
     );
   let handle;
   try {
-    const file = fileName(canonical, name);
-    if (!(await lstat(file)).isFile()) throw Error('Not a regular file.');
+    const canonicalFile = path.join(canonical, name);
+    if (!(await lstat(canonicalFile)).isFile())
+      throw Error('Not a regular file.');
     handle = await open(
-      file,
+      canonicalFile,
       constants.O_RDONLY |
         (constants.O_NOFOLLOW ?? 0) |
         (constants.O_NONBLOCK ?? 0),
@@ -103,7 +137,7 @@ export async function readConnection(
   } catch {
     throw new CliError(
       'CONNECTION',
-      `Cannot open connection "${name}". Save it again from an active irori run.`,
+      `Cannot open connection "${name}". Create a desktop connection in irori or save an active agent-run bridge.`,
     );
   }
   try {
@@ -111,23 +145,11 @@ export async function readConnection(
     if (!info.isFile() || info.size > 16384)
       throw new CliError('CONNECTION', 'The connection file is invalid.');
     privateMode(info);
-    let data: Partial<Connection>;
     try {
-      data = JSON.parse(await handle.readFile('utf8')) as Partial<Connection>;
+      return JSON.parse(await handle.readFile('utf8')) as unknown;
     } catch {
       throw new CliError('CONNECTION', 'The connection file is invalid JSON.');
     }
-    if (
-      !data ||
-      data.version !== 1 ||
-      typeof data.address !== 'string' ||
-      typeof data.cwd !== 'string' ||
-      !path.isAbsolute(data.cwd) ||
-      typeof data.createdAt !== 'string'
-    )
-      throw new CliError('CONNECTION', 'The connection file is invalid.');
-    bridgeAddress(data.address);
-    return data as Connection;
   } finally {
     await handle.close();
   }

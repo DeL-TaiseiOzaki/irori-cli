@@ -1,172 +1,192 @@
 # irori-cli
 
-Use [irori](https://github.com/DeL-TaiseiOzaki/irori)'s existing agent commands
-from another local agent, shell or script. Commands go through the same host
-operations, vault scope, confirmations and routine reviews as irori's own
-agents. irori-cli does not implement a second set of vault operations.
+Operate [irori](https://github.com/DeL-TaiseiOzaki/irori) from another local
+agent, shell or MCP client. The 0.2 development version uses
+[incur](https://github.com/wevm/incur) for typed commands, help, structured
+output, agent discovery and stdio MCP.
 
-This first version connects to an **active irori agent run**. Another local
-tool can use a connection explicitly saved by that run. The connection expires
-when the run ends, even if the desktop application stays open. A saved
-connection does not start a run or keep one alive.
+A desktop-owned connection works while irori is open, even when no internal
+agent request is running. Choose its workspace and local vaults in irori,
+then inspect metadata or submit dedicated native vault-agent jobs. irori owns
+execution, Schema, configuration review and native permissions.
 
-Always-on desktop control and access from a Personal agent while away from
-the computer are the next design steps. There is no remote service, mobile
-connector, automatic desktop discovery or MCP server in this version.
-
-## Install
-
-Requires Node.js `^24.15.0 || >=26.0.0`, matching irori's runtime baseline.
-The GitHub Release package includes the compiled CLI and has no runtime npm
-dependencies. Install the first release directly:
-
-```sh
-npm install --global https://github.com/DeL-TaiseiOzaki/irori-cli/releases/download/v0.1.0/irori-cli-0.1.0.tgz
-irori-cli --version
-irori-cli --help
-```
-
-The release also includes `SHA256SUMS` for checking a downloaded package.
+**Release status:** the public GitHub Release is still
+[v0.1.0](https://github.com/DeL-TaiseiOzaki/irori-cli/releases/tag/v0.1.0),
+which supports the active-run bridge only. The desktop/job/MCP commands below
+require this 0.2 source build and the matching irori external-tools build.
 There is no npm registry publication yet.
 
-### From source
+## Install this development version
+
+Requires Node.js `^24.15.0 || >=26.0.0`, matching irori's runtime baseline.
 
 ```sh
 git clone https://github.com/DeL-TaiseiOzaki/irori-cli.git
 cd irori-cli
+# Check out the feature PR while 0.2 is under review.
 npm ci
 npm run build
 npm link
+irori-cli --version
 irori-cli --help
 ```
 
-The executable is named `irori-cli` so it can coexist with the `irori` command
-that the desktop app places on its agents' PATH. Without `npm link`, use
-`node dist/main.js` in place of `irori-cli`.
+Without `npm link`, use `node /absolute/path/to/irori-cli/dist/main.js`.
+The executable is named `irori-cli` to coexist with irori's own agent command.
+The 0.2 package has a pinned incur runtime dependency; npm installs it.
 
-## Connect another local agent
-
-In a shell tool **inside an active irori agent request**, where irori supplies
-`IRORI_COMMAND`, run:
+The published 0.1.0 can still be installed separately:
 
 ```sh
-irori-cli bridge save desktop
+npm install --global https://github.com/DeL-TaiseiOzaki/irori-cli/releases/download/v0.1.0/irori-cli-0.1.0.tgz
 ```
 
-This verifies the bridge with its read-only `help` command and stores its
-capability in your private user state directory. In another shell or local
-agent on the **same computer and user account**, while the request is still
-running:
+## Create a desktop connection
+
+1. In irori open **Settings → External tools → Create connection**.
+2. Choose a name/ID, workspace and explicit local vaults.
+3. Enable agent jobs if wanted, selecting the native CLI and access mode.
+   The default permits metadata only. Vault selection limits API targets;
+   native CLI execution keeps its normal OS permissions.
+4. Keep irori open and inspect the connection:
 
 ```sh
-irori-cli --connection desktop list
-irori-cli --connection desktop help
-irori-cli --json --connection desktop routines
+irori-cli --connection default info --json
 ```
 
-Only the commands the exporting run can use are available. A vault agent's
-connection remains limited to its own vault. The irori agent's connection
-keeps that request's workspace, handed vaults and attribution. Saving a
-connection gives another local tool that run's existing capability; choose
-the source run accordingly. Operations still appear as actions of that run.
-
-The run often ends as soon as the source agent replies. Use this connection
-for a deliberate overlap with another local tool; this version is not a
-background desktop-control session. Once it ends, remove the expired entry
-and save from a new run:
+Use an exact granted vault name or its ID for a job. Retain a stable unique
+request key for the intended task, including after a lost response:
 
 ```sh
-irori-cli bridge list
-irori-cli bridge remove desktop
+irori-cli --connection default jobs start 'Research' 'Update the project plan with this decision: …' --request-key plan-2026-12-16 --json
+irori-cli --connection default jobs get <job-id> --json
+irori-cli --connection default jobs wait <job-id> --json
+irori-cli --connection default jobs cancel <job-id> --json
 ```
 
-Removing a file only removes that local saved connection. It does not revoke
-a token someone already copied; ending the source irori run does.
+`start` returns acceptance promptly. Repeating the same key and input returns
+the same job; different input with that key is a conflict. Jobs belong to the
+connection that submitted them. `wait` returns at a terminal state or
+`awaiting_user`; inspect `job.state` to distinguish outcomes. A failed job
+snapshot is a successfully retrieved result, not a CLI transport error.
 
-## Commands and automation
+Native configuration review, permissions and questions remain in irori.
+Disconnecting or timing out a CLI/MCP call does not cancel an accepted job.
+Explicit cancel requests settle asynchronously. Completed results survive
+restart, while unfinished work becomes `interrupted` and is never rerun
+silently. The desktop limits concurrent jobs and retained history; there is
+no offline queue. Revoke the connection in irori to invalidate its token and
+request cancellation of its unfinished jobs.
 
-The CLI forwards the command and everything after it unchanged. `irori-cli
-help` asks the connected desktop for its current command forms. Examples,
-subject to the source run's scope:
+## MCP and agent discovery
+
+incur generates the typed tool schemas from these same command definitions:
 
 ```sh
-irori-cli --connection desktop sessions
-irori-cli --connection desktop move notes/draft.md notes/ready.md
-irori-cli --connection desktop comment notes/ready.md 'Please review this.'
-irori-cli --connection desktop --timeout 0 call Research 'Summarize the findings.'
-printf '%s\n' 'Summarize the findings.' | irori-cli --connection desktop call Research
+irori-cli --llms
+irori-cli jobs start --schema
+irori-cli --connection default --mcp
 ```
 
-`call` starts a real vault-agent task and can consume the configured provider's
-allowance. Run it only for work the person requested. A reviewed routine can
-also execute programs or agents. The desktop keeps its existing approval
-dialogs; an external agent cannot answer them through this CLI.
+Configure a local stdio MCP client with the installed **absolute** Node and
+CLI paths, for example:
 
-CLI options must precede the irori command:
+```json
+{
+  "mcpServers": {
+    "irori": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/irori-cli/dist/main.js", "--connection", "default", "--mcp"]
+    }
+  }
+}
+```
+
+This exposes `irori_info`, `irori_jobs_start`, `irori_jobs_get`,
+`irori_jobs_wait` and `irori_jobs_cancel`. The MCP process is bound to its
+startup connection; a tool call cannot switch private grants. Legacy bridge
+commands are not MCP tools. stdout is reserved for MCP protocol messages.
+
+incur also supplies `mcp add`, `mcp doctor` and `skills add` installation
+helpers. Run their `--help` and choose a supported local client explicitly;
+these commands write that client's configuration. Generated commands use
+the installed Node/CLI paths and selected connection, rather than an
+unpublished npm package. No helper is run automatically.
+
+The local entry point can support desktop clients and vendor-delegated local
+tasks. Claude `.mcpb` and ChatGPT plugin installers, real Duet/Dots device
+acceptance, and a remote connector remain separate work. See
+[the integration guide](docs/INTEGRATIONS.md).
+
+## Options and structured output
 
 | Option | Meaning |
 | --- | --- |
-| `--json` | One JSON result on stdout, including failure results |
-| `--connection <name>` | Use this saved connection, even if `IRORI_COMMAND` is inherited |
-| `--cwd <absolute path>` | Resolve relative paths from this folder on irori's computer |
-| `--timeout <seconds>` | Wait up to this long for a reply; default 120, `0` unlimited |
-| `--help` | Local CLI help, without connecting |
-| `--version` | Local CLI version, without connecting |
-| `--` | End CLI options and forward the remaining arguments |
+| `--connection <name>` | Named desktop connection; defaults to `default` |
+| `--connection-file <absolute path>` | Use this private descriptor instead of the name |
+| `--timeout <seconds>` | Request/wait deadline, default 120; `0` unlimited |
+| `--json` | Typed JSON output for desktop commands |
+| `--llms`, `--schema` | incur-generated agent manifest and command schema |
+| `--help`, `--version` | Local discovery without contacting irori |
 
-With no explicit connection, an inherited `IRORI_COMMAND` takes precedence;
-otherwise the saved connection named `default` is used. Named connections
-use the exporting run's saved working folder, so invoking a command from
-another folder does not silently change its meaning. `--cwd` overrides it.
-An inherited bridge uses the caller's working folder, as irori's own command
-does. The CLI does not support crossing operating systems or machines.
+The desktop shows a descriptor's path in settings. Custom app profiles may
+keep it in that profile's private directory; use `--connection-file` there.
+Clients reread the descriptor for every operation after app restarts.
+Desktop commands do not use an inherited `IRORI_COMMAND`.
 
-Successful JSON output wraps the desktop's **text report**:
+Successful typed replies are `{"version":1,"info":…}` or
+`{"version":1,"job":…}`. incur formats errors with a machine-readable code
+when JSON was requested. Use explicit JSON for scripts; plain output follows
+incur's formatter. The client bounds response size and never automatically
+retries a mutation.
 
-```json
-{"ok":true,"report":"The report returned by irori"}
+## Compatibility: share an active run bridge
+
+Existing v0.1 commands still work. Inside an active irori agent request,
+where irori supplies `IRORI_COMMAND`, explicitly save that capability:
+
+```sh
+irori-cli bridge save desktop-run
+# In another local tool of the same user, while that source run is active:
+irori-cli --connection desktop-run list
+irori-cli --connection desktop-run help
+irori-cli --json --connection desktop-run routines
+irori-cli --connection desktop-run --timeout 0 call Research 'Summarize the findings.'
+printf '%s\n' 'Summarize the findings.' | irori-cli --connection desktop-run call Research
+irori-cli bridge list
+irori-cli bridge remove desktop-run
 ```
 
-Failures keep stdout machine readable when `--json` was supplied:
+Unknown desktop root commands use the existing bridge argv-forwarding path;
+`help` asks that bridge for its grammar. CLI options precede the forwarded
+command. Its scope, working folder, attribution and approvals belong to the
+source run. The connection expires when that run ends. Saving does not start
+or extend a run, and removing a file does not revoke a copied run token.
 
-```json
-{"ok":false,"error":{"code":"CONNECTION","message":"irori is not reachable. The run may have ended; a sent operation may have completed."}}
-```
+For these legacy commands, explicit connection overrides `IRORI_COMMAND`;
+otherwise the inherited bridge takes precedence over `default`. `--cwd`
+overrides the saved source folder. `--` ends local options. Legacy `--json`
+keeps `{"ok":true,"report":"text"}` or
+`{"ok":false,"error":{"code":"…","message":"…"}}`.
+Root JSON help/version also retain the report envelope.
 
-| Exit code | Meaning |
-| --- | --- |
-| 0 | Success |
-| 1 | irori refused or could not perform the command (`COMMAND`) |
-| 2 | Invalid CLI usage or local argument limit (`USAGE`) |
-| 3 | Missing/expired connection, storage failure, transport failure or timeout (`CONNECTION`) |
-| 4 | Invalid or oversized bridge reply (`PROTOCOL`) |
-| 130 | Interrupted (`CANCELLED`) |
+Legacy exit codes remain 0 success, 1 command refusal, 2 usage, 3 connection,
+4 protocol and 130 interruption. A lost response can follow a completed
+mutation: resolve the result before retrying. The legacy transport has no
+request-key deduplication. Native-agent work can consume provider allowance.
 
-The CLI never retries automatically. A timeout, interruption or lost response
-can follow an operation that already completed. Check the desktop before
-retrying a mutation. Disconnecting cancels a hand-off where irori supports it;
-it does not roll back filesystem operations.
+## Private connection storage
 
-## Connection storage
+Default: `$XDG_STATE_HOME/irori-cli`, otherwise `~/.local/state/irori-cli` on
+Unix, or `%LOCALAPPDATA%\irori-cli` on Windows. `IRORI_CLI_CONFIG_DIR`
+overrides it. Unix directories/files require private ownership/modes
+(`0700`/`0600`); symlinked leaf directories and files are rejected. Windows
+relies on user-profile ACLs. Keep parent directories trusted too.
 
-The default directory is `$XDG_STATE_HOME/irori-cli`, or
-`~/.local/state/irori-cli` on Unix; on Windows it is
-`%LOCALAPPDATA%\irori-cli`. `IRORI_CLI_CONFIG_DIR` overrides it. A fresh Unix
-directory uses mode `0700`; connection files use `0600`. The CLI rejects Unix
-storage that is shared with other users, directory symlinks and symlinked
-connection files. Windows relies on the current user's profile ACLs; Unix
-mode checks do not establish Windows ACL protection.
-
-Keep the storage directory beneath trusted user-profile directories. Leaf
-permission checks do not protect a path whose ancestors another OS user can
-rename or replace. The override is for a private local state location, not
-a shared multi-user directory.
-
-Connection files contain a token and local folder path. Do not put them in
-a vault, Git repository, sync folder, prompt, issue or log. `bridge list`
-prints names only. There is no option to print the token. Only the current
-loopback protocol is accepted; redirects and arbitrary network destinations
-are not followed.
+Files contain credentials: keep them outside vaults, Git, sync folders,
+prompts and logs. `bridge list` prints names only; there is no token-printing
+command. Only the expected loopback protocols are accepted, with no redirects
+or arbitrary network destinations.
 
 ## Development
 
@@ -174,27 +194,15 @@ are not followed.
 npm ci
 npm run build
 npm test
-```
-
-Tests start disposable loopback servers and create fixtures under
-`contents/work/tests/`, or the directory given by `IRORI_CLI_TEST_ROOT`.
-There are no model calls or writes to user vaults. CI checks Linux, macOS and
-Windows.
-
-For compatibility with the actual bridge source in a sibling irori checkout:
-
-```sh
 IRORI_SOURCE=/path/to/irori npm run test:irori
 ```
 
-That checkout needs its development dependencies, including `tsx`. The test
-imports irori's real `iroriBridge`, runs this CLI as a subprocess and supplies
-a disposable command handler. It checks the real transport, not Electron's
-UI, host mutations, provider permissions or real model execution.
+Fixtures live under `IRORI_CLI_TEST_ROOT`, or `contents/work/tests/`. No tests
+use user vaults or real models. The compatibility suite imports irori source
+using its development dependencies; it does not bundle Electron into this CLI.
+CI checks Linux, macOS and Windows. POSIX-only native executable fixtures are
+reported as skipped on Windows.
 
-See [the architecture and next steps](docs/ARCHITECTURE.md).
-For the proposed Claude/ChatGPT Desktop and Duet/Dots setup, see
-[the integration flows](docs/INTEGRATIONS.md). These flows describe the next
-session/job service and adapters; the published CLI still has the active-run
-connection scope described above.
-Maintainers publish packages using [the distribution procedure](docs/DISTRIBUTION.md).
+See [architecture](docs/ARCHITECTURE.md),
+[implementation plan](docs/plans/002-incur-desktop-jobs.md),
+[progress](PROGRESS.md), and [distribution](docs/DISTRIBUTION.md).

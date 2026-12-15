@@ -1,15 +1,57 @@
-# Architecture and next steps
+# Architecture
 
-## Direction
+## Two connection lifetimes
 
-irori-cli makes the desktop's capabilities usable by external agents. A
-conversation with a Personal agent should eventually be able to submit work
-to the person's local irori and retrieve the result. The first slice is a
-client of the desktop's existing run-scoped command bridge. It deliberately
-keeps application behavior in irori.
+The 0.2 development CLI uses incur 0.12.1 for typed command definitions,
+help/output, agent discovery and stdio MCP. Application behavior remains in
+irori. There are two deliberately separate connection kinds:
 
-The current boundary was inspected at irori commit
-`9c84c23aff0c47bfdd8407f7c7893044ab6ee742` (0.3.48 development).
+```text
+external local agent / shell / stdio MCP client
+  -> incur commands: info, jobs start/get/wait/cancel
+  -> private desktop descriptor (version 2)
+  -> authenticated loopback metadata/job API
+  -> irori desktop grant + dedicated native vault conversation
+
+existing local script
+  -> legacy argv compatibility path
+  -> private run descriptor (version 1) or inherited IRORI_COMMAND
+  -> existing run-scoped command bridge
+```
+
+A desktop grant lasts across internal agent requests and app restarts. irori
+owns its workspace, allowed local vaults, CLI, access and job permission.
+Each operation rereads the descriptor, whose address refreshes after restart.
+Only an owned job can be retrieved or cancelled. CLI/MCP disconnect leaves
+accepted work running; explicit cancellation is independent of polling.
+
+The desktop persists ownership, request-key/input mapping and bounded result
+records before dispatch. Identical retries resolve the original job;
+conflicting input with the same key is refused. Native `AgentService` runs
+inside the selected workspace with the normal start guard, configuration
+review and permission handling. A dedicated titled conversation attributes
+its source. Human responses remain in irori. Recovery retains completed
+results and marks unfinished jobs interrupted without automatic reruns.
+
+The HTTP surface is only `GET /v1/info`, `POST /v1/jobs`,
+`GET /v1/jobs/<id>` and `POST /v1/jobs/<id>/cancel`. Bearer authentication,
+strict inputs, loopback Host checks and Origin refusal protect this boundary.
+There is no arbitrary argv, HostAPI or shell endpoint. MCP exposes these same
+typed operations and binds its process to the configured startup connection.
+The legacy argv surface is not part of its tool list.
+
+Descriptors contain credentials and require private user storage. No token is
+returned to irori's renderer or supplied as an MCP tool argument. This is
+capability sharing within the same OS account, not isolation from another
+process with that user's filesystem rights. Selected vaults constrain API
+targets, not a native CLI's OS permissions.
+
+The implementation and acceptance sequence is in
+[plan 002](plans/002-incur-desktop-jobs.md); the desktop owns the fuller
+[protocol/lifecycle description](https://github.com/DeL-TaiseiOzaki/irori/blob/main/docs/EXTERNAL-TOOLS.md).
+The original bridge boundary below was inspected at irori
+`9c84c23aff0c47bfdd8407f7c7893044ab6ee742`; native integration uses the newer
+`40f478193111c13484a195f1ba0cf1962cd210ee` base plus the external-tools change.
 
 ## Existing operation path
 
@@ -75,25 +117,17 @@ Local paths in a saved connection are interpreted on the desktop computer.
 Cross-device path translation is not part of this protocol. Local connection
 storage is independent of the person's vaults and agent configuration.
 
-## Next: an explicit desktop session
+## Deployment boundary
 
-To work while internal agents are idle, irori needs a supported external
-session API. That belongs in the irori repository and needs its own feature
-branch and pull request. Build it around the same operation handlers, with:
+The new local job API is implemented on feature branches, alongside this
+client, and requires both matching builds. Public 0.1.0 assets still provide
+only the run bridge described above. Existing scripts keep that wire contract;
+incur does not reinterpret arbitrary forwarded command arguments.
 
-- An explicit user-controlled enable/pair flow and revocation.
-- A selected workspace and vault scope, and visible attribution for external
-  actions, rather than borrowing an internal agent's identity.
-- Discovery local to the user's device, a versioned protocol and capability
-  reporting, while retaining existing host confirmations and routine review.
-- An explicit job/conversation lifecycle for agent work, cancellation and
-  results. `call` currently requires an active run holder; connecting only
-  `AgentSetup.run` would not provide it.
-
-Do not expose arbitrary HostAPI calls or the Electron IPC surface. Do not
-modify the existing bridge to listen publicly, persist its run token as an
-always-on credential or construct an empty setup context as a substitute for
-scope selection.
+No vendor settings are installed automatically. incur's explicit `mcp add`
+and `skills add` helpers generate commands for the installed Node and CLI
+paths, retaining the selected connection. Packaged provider installers and
+real-device acceptance are subsequent work.
 
 ## Later: a Personal agent away from the desktop
 
@@ -113,8 +147,9 @@ The [2026-12-16 integration plan](INTEGRATIONS.md) also considers vendors'
 native connected-computer/session delegation. That can carry a mobile request
 to a local CLI task, so an irori-operated relay need not be the first remote
 integration. Desktop-only plugin availability must not be assumed in a mobile
-or cloud thread. The next local API is detailed in the
-[external-session proposal](proposals/001-external-desktop-session.md).
+or cloud thread. The original local API design is preserved in the
+[external-session proposal](proposals/001-external-desktop-session.md);
+[plan 002](plans/002-incur-desktop-jobs.md) records the implementation.
 
 No remote relay, network exposure, account change or provider execution is
 included in this first implementation.

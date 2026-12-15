@@ -1,5 +1,26 @@
 # Progress
 
+## 2026-12-16: incur and desktop-owned job implementation
+
+The next feature is implemented on `feat/incur-desktop-jobs`, paired with
+irori `feat/external-desktop-jobs`. See [plan 002](docs/plans/002-incur-desktop-jobs.md).
+incur 0.12.1 now owns typed command discovery, output and stdio MCP. `info` and
+`jobs start/get/wait/cancel` use explicit desktop grants; the legacy run bridge
+remains compatible. The desktop settings create/revoke connections and show
+job outcomes; native work uses ordinary dedicated vault conversations.
+
+Verified: build and all 35 CLI tests; both actual-irori compatibility cases
+(legacy bridge and desktop/native/MCP); MCP doctor with five tools and no
+warnings; and installation of the packed tarball followed by metadata access
+to a real disposable Electron desktop grant. All native-agent checks use a
+protocol stand-in. No model or vendor desktop/mobile app was exercised.
+
+These source changes are not yet a published 0.2 release. The public 0.1.0
+assets remain unchanged. Real provider execution, vendor desktop installations,
+Duet/Dots device delegation and a remote connector remain unverified or future
+work. Fixture/protocol checks must not be presented as those acceptances.
+
+
 ## 2026-12-16: desktop and Personal-agent integration design
 
 Resumed from the published 0.1.0 checkpoint. The released-source macOS CI was
