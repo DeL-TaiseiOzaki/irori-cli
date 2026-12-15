@@ -315,6 +315,34 @@ test('legacy descriptors cannot authenticate a typed desktop operation', async (
   assert.match(result.stdout, /not a desktop connection/);
 });
 
+test('a stopped desktop keeps its grant and becomes usable again after descriptor refresh', async (t) => {
+  const fixture = await desktop(t, (_, response) =>
+    response.end(JSON.stringify({ version: 1, info })),
+  );
+  await writeFile(
+    fixture.file,
+    JSON.stringify({ ...fixture.descriptor, active: false }),
+    { mode: 0o600 },
+  );
+  const stopped = await cli(['info', '--json'], { env: fixture.env });
+  assert.equal(stopped.code, 3);
+  assert.match(stopped.stdout, /irori is not running/);
+  assert.doesNotMatch(stopped.stdout, /not a desktop connection/);
+  assert.doesNotMatch(
+    stopped.stdout + stopped.stderr,
+    new RegExp(desktopToken),
+  );
+  assert.equal(fixture.requests.length, 0);
+
+  await writeFile(fixture.file, JSON.stringify(fixture.descriptor), {
+    mode: 0o600,
+  });
+  const resumed = await cli(['info', '--json'], { env: fixture.env });
+  assert.equal(resumed.code, 0);
+  assert.deepEqual(JSON.parse(resumed.stdout), { version: 1, info });
+  assert.equal(fixture.requests.length, 1);
+});
+
 test('desktop credentials never leave their bare loopback endpoint', async (t) => {
   const fixture = await desktop(t, (_, response) =>
     response.end(JSON.stringify({ version: 1, info })),

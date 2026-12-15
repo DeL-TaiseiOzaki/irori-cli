@@ -3,7 +3,8 @@
 Status: researched on 2026-12-16. The persistent local connection, native jobs,
 incur CLI and stdio MCP entry point are implemented in CLI 0.2 with irori
 0.3.54 preview 1 or later. The older CLI 0.1 uses an active irori run.
-Vendor desktop/mobile installations and packaged adapters remain unverified.
+Local package generation is described in [DESKTOP-PACKAGES](DESKTOP-PACKAGES.md).
+Vendor desktop/mobile installation remains unverified.
 See the [implementation plan](plans/002-incur-desktop-jobs.md) and [README](../README.md).
 
 ## The intended experience
@@ -27,8 +28,8 @@ offline delivery is not implied by a persistent connection.
 
 | Surface | Documented integration mechanism | irori route | Evidence still needed |
 | --- | --- | --- | --- |
-| Claude Desktop chat | A local MCP desktop extension, installable as `.mcpb` | Extension → local MCP adapter → desktop session | Packaged extension and real desktop installation |
-| ChatGPT Desktop local work | A plugin with local skills/programs or a local stdio MCP server | Plugin → CLI or MCP adapter → desktop session | Real local thread; public local-MCP submission eligibility |
+| Claude Desktop chat | A local MCP desktop extension, installable as `.mcpb` | Built MCPB → bundled incur MCP → desktop session | Real desktop installation and file-picker/runtime behavior |
+| ChatGPT Desktop local work | A plugin with local skills/programs or a local stdio MCP server | Built local plugin ZIP → bundled incur MCP → desktop session | Real local thread, GUI PATH and marketplace caching; public submission eligibility |
 | Claude Duet | Connected apps/plugins, and delegation to Claude Code/Cowork sessions | Duet → a permitted local Claude Code session → CLI | That session's machine, local tools and permissions; direct local-MCP inheritance is unverified |
 | ChatGPT Dots | An explicitly connected computer and local ChatGPT/Codex tasks | Dot → a local task on that computer → CLI | CLI/skill availability in the delegated task; direct use of a desktop-only plugin from mobile is not assumed |
 | Cloud-side custom MCP clients | An authenticated remote MCP connection | Remote connector → a device transport → the same local session/job service | Device authentication, delivery, results and provider-specific connection testing |
@@ -70,7 +71,8 @@ the local-task route must be tested separately from cloud connector access.
    paths and `--connection <name> --mcp`, or let a local task call the CLI.
    The README contains the exact configuration shape. incur offers explicit
    `mcp add` / `skills add` helpers for supported clients, but no settings
-   are changed automatically. Packaged `.mcpb`/ChatGPT installers are not included.
+   are changed automatically. The [package builder](DESKTOP-PACKAGES.md) supplies a Claude `.mcpb` and
+   a generic ChatGPT ZIP; installation is still a real-device acceptance step.
 5. Inspect granted metadata first, then submit a small disposable-vault task
    with a stable request key. Review its dedicated conversation and any
    permissions in irori. Revoke access from the same settings screen.

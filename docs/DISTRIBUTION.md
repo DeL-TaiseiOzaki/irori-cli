@@ -24,7 +24,13 @@ There is no automatic release or registry publication workflow.
    <fixture> --omit=dev <tarball>`. Run the installed executable's `--version`
    and `--help` commands. Inspect the archive to ensure it includes `dist/`
    and excludes credentials, connection files, fixtures and dependencies.
-5. Create `SHA256SUMS` beside the tarball, with its SHA-256 hash and filename.
+5. Build the local desktop artifacts from the same exact source with
+   `npm run build:integrations -- --out <task-work-folder>/desktop`. See
+   [DESKTOP-PACKAGES](DESKTOP-PACKAGES.md) for requirements and real-device gates.
+   Inspect/verify the generated MCPB and ChatGPT ZIP; do not include staging,
+   cache, descriptors or credentials in a release.
+6. Create `SHA256SUMS` beside the assets with the tarball, MCPB and ZIP hashes
+   and filenames. Attach all three artifacts and that checksum file.
    Prepare release notes stating what works, required desktop compatibility and connection scope,
    the exact source commit, verification performed and the install command.
 
@@ -34,11 +40,11 @@ user vaults or real provider runs for these package checks.
 
 ## Publish and verify
 
-Create `v<version>` at the exact verified commit, attach the tarball and
-`SHA256SUMS`, then publish the release. For example, from this repository:
+Create `v<version>` at the exact verified commit, attach the tarball, local
+desktop artifacts and `SHA256SUMS`, then publish the release. For example, from this repository:
 
 ```sh
-gh release create v<version> <tarball> <SHA256SUMS> \
+gh release create v<version> <tarball> <mcpb> <plugin-zip> <SHA256SUMS> \
   --target <full-commit-sha> --title 'irori-cli <version>' \
   --notes-file <release-notes-file>
 ```

@@ -1,5 +1,29 @@
 # Progress
 
+## 2026-12-16: local desktop package implementation
+
+`feat/desktop-integration-bundles` adds self-contained Claude MCPB and ChatGPT
+local-plugin ZIP generation on top of the incur CLI. See
+[plan 003](docs/plans/003-desktop-packages.md) and
+[desktop package setup](docs/DESKTOP-PACKAGES.md). It also distinguishes a
+stopped desktop descriptor from an incompatible run bridge, retaining the
+grant for restart instead of suggesting a new connection.
+
+Build, all 44 CLI/artifact tests and both actual-irori compatibility cases
+passed. Extracted archives initialize stdio MCP, list five tools and call
+info using a disposable descriptor. Schema/portable-command validation, exact
+production dependencies, Node-version handling and output preservation passed.
+No real providers or vendor clients were run. The first 0.2.0 release remains
+unpublished; coordinate both CLI PRs before building final release artifacts.
+
+The desktop feature passed its full verification, all three UI groups and
+Linux/Windows packaging. Its Mac arm64 package job twice failed to acquire a
+hosted runner and was cancelled without executing code. Another rerun is
+queued. The CLI checkpoint head has the same Mac capacity blocker; Linux and
+Windows checks passed. Do not merge/publish past these missing gates or alter
+platform/runtime versions to hide them.
+
+
 ## [2026-12-15-205638](.local/agents/checkpoints/2026-12-15-205638.md)
 
 ## Desktop jobs and incur checkpoint

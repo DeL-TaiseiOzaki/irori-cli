@@ -66,7 +66,7 @@ const descriptor = z.object({
     .max(512)
     .regex(/^[A-Za-z0-9._~+/-]+=*$/),
   createdAt: text,
-  active: z.literal(true),
+  active: z.boolean(),
 });
 type Descriptor = z.output<typeof descriptor>;
 
@@ -118,6 +118,11 @@ async function load(options: DesktopOptions): Promise<Descriptor> {
       'Use a desktop connection created in irori Settings → External tools. A saved agent-run bridge is not a desktop connection.',
     );
   desktopAddress(parsed.data.address);
+  if (!parsed.data.active)
+    throw new CliError(
+      'CONNECTION',
+      'irori is not running. Start the desktop; its saved connection will be refreshed.',
+    );
   return parsed.data;
 }
 

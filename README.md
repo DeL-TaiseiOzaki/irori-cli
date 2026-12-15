@@ -116,9 +116,11 @@ these commands write that client's configuration. Generated commands use
 the installed Node/CLI paths and selected connection, rather than an
 unpublished npm package. No helper is run automatically.
 
-The local entry point can support desktop clients and vendor-delegated local
-tasks. Claude `.mcpb` and ChatGPT plugin installers, real Duet/Dots device
-acceptance, and a remote connector remain separate work. See
+The local entry point supports desktop clients and vendor-delegated local
+tasks. A local builder also creates a self-contained Claude `.mcpb` and a
+ChatGPT plugin ZIP; see [desktop packages](docs/DESKTOP-PACKAGES.md) for build
+and setup instructions. Actual vendor installation, Duet/Dots device acceptance
+and a remote connector remain separate checks. See
 [the integration guide](docs/INTEGRATIONS.md).
 
 ## Options and structured output

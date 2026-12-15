@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "irori-jobs",
+  "version": "0.2.0",
+  "description": "Submit and inspect native vault jobs in your running irori desktop.",
+  "author": {
+    "name": "DeL-TaiseiOzaki"
+  },
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true
+    }
+  }
+}
