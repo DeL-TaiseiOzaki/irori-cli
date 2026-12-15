@@ -1,0 +1,79 @@
+# Progress
+
+## [2026-12-15-095025](.local/agents/checkpoints/2026-12-15-095025.md)
+
+## irori-cli 0.1.0 published
+
+The owner wants irori to be usable from external agent tools, eventually from
+a Personal agent while away from the computer. The first implementation reuses
+irori's existing agent command bridge. Keep command parsing, host operations,
+scope and approvals in irori rather than duplicating them in this repository.
+
+### Completed and published
+
+- [Implementation PR #1](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/1)
+  and [distribution documentation PR #2](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/2)
+  are merged.
+- [v0.1.0](https://github.com/DeL-TaiseiOzaki/irori-cli/releases/tag/v0.1.0)
+  is public, with `irori-cli-0.1.0.tgz` and `SHA256SUMS`. Its source is
+  `d10707aaefce24a99fad96a6b0c8342700a89910`.
+- The package SHA-256 is
+  `85fe98e2b82ce44017ee5fb3bf2f753cc8063985fe4a56908886c644fa34afe9`.
+- [Workspace PR #110](https://github.com/DeL-TaiseiOzaki/dev-irori/pull/110)
+  is merged. dev-irori registers `irori-cli/` at its root as an independent
+  submodule, tracks `main`, and pins the released source. The root contract
+  and repository checker include all four modules.
+- Distribution is a GitHub Release tarball, installable with npm from its
+  release asset URL. There is no npm registry publication or automatic
+  publication workflow. See [DISTRIBUTION](docs/DISTRIBUTION.md).
+
+### Current behavior and limits
+
+The CLI forwards existing irori command arguments and working folder. It
+supports named private connections, text/JSON-envelope output, piped hand-off
+tasks, deadlines and cancellation, without automatic mutation retries.
+
+`bridge save` explicitly shares an active source run's `IRORI_COMMAND`
+capability with another local tool of the same user. The source run's scope,
+approvals, working folder and attribution remain in effect. The connection
+expires when that run ends; keeping the desktop open does not keep it alive.
+
+There is no idle-desktop session, automatic discovery, remote/mobile access,
+Personal-agent connector or MCP server yet. JSON wraps a text report rather
+than providing typed vault/session data. See [ARCHITECTURE](docs/ARCHITECTURE.md).
+
+### Verification and current CI state
+
+- Build and all 25 unit/CLI tests passed on Linux. Actual `iroriBridge`
+  transport compatibility passed using a disposable handler; no provider
+  model execution or user-vault mutation was performed.
+- The [implementation CI](https://github.com/DeL-TaiseiOzaki/irori-cli/actions/runs/49494077282)
+  passed Linux, macOS and Windows; Windows skips POSIX-specific tests.
+- Both draft-uploaded and anonymously downloaded public assets matched the
+  verified checksum. Installation from the public URL reported `0.1.0` and
+  displayed help. The release tag resolves to the source commit above.
+- The [release-source main CI](https://github.com/DeL-TaiseiOzaki/irori-cli/actions/runs/49505669168)
+  passed Linux and Windows. Its macOS job did not execute: GitHub cancelled it
+  after 15 minutes because a hosted runner was not acquired. The workflow is
+  therefore marked failed. This supersedes the earlier report of a queued
+  macOS job; it is not evidence of a failing application test.
+- [Workspace main CI](https://github.com/DeL-TaiseiOzaki/dev-irori/actions/runs/49505916529)
+  and the local workspace configuration checks passed. Disposable checks also
+  confirmed that a missing CLI Git entry or contributor contract is rejected.
+
+### Resume here
+
+1. Recheck or rerun the unexecuted macOS job for the released source. Record
+   its actual result; do not weaken tests or treat initial implementation CI
+   as a successful run of the later release-source job.
+2. For further functionality, design an explicit external desktop session in
+   irori: user-controlled enable/pair/revoke, workspace/vault scope and visible
+   external attribution, reusing the existing guarded operation handlers.
+3. Give agent work an explicit job/conversation lifecycle. `call` currently
+   depends on an active run holder; wiring an external server only to
+   `AgentSetup.run` would not support hand-offs.
+4. Add authenticated remote connectivity and durable jobs after that session
+   boundary is settled. Do not expose the current loopback bridge publicly.
+
+The owner requested a checkpoint here. Publishing 0.1.0 does not authorize
+provider-account changes, real model trials or new remote network exposure.

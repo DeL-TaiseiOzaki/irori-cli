@@ -19,5 +19,6 @@ go in the system temporary folder. `npm run test:irori` needs a local irori
 checkout and tests its bridge with disposable data; it never runs a model.
 
 Read `docs/ARCHITECTURE.md` before changing transport or connection storage.
+Use [PROGRESS.md](PROGRESS.md) for the latest session checkpoint and remaining work.
 Update the README when changing the CLI contract. Communicate in Japanese;
 write code, technical documents and commit messages in English.
