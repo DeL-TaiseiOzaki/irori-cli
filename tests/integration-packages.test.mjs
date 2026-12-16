@@ -30,11 +30,16 @@ const require = createRequire(import.meta.url);
 const { supportsNode } = require('../integrations/shared/start.cjs');
 const token = 'd'.repeat(64);
 const expectedTools = [
+  'irori_files_list',
+  'irori_files_read',
+  'irori_files_search',
+  'irori_files_write',
   'irori_info',
   'irori_jobs_cancel',
   'irori_jobs_get',
   'irori_jobs_start',
   'irori_jobs_wait',
+  'irori_vaults_list',
 ];
 const json = (value) => JSON.parse(Buffer.from(value).toString('utf8'));
 
@@ -132,6 +137,9 @@ async function mcpSession(t, config, env) {
     clientInfo: { name: 'integration-package-fixture', version: '1' },
   });
   assert.ok(initialized.result, JSON.stringify(initialized));
+  assert.match(initialized.result.instructions, /files search/);
+  assert.match(initialized.result.instructions, /Knowledge/);
+  assert.match(initialized.result.instructions, /hasDraft/);
   child.stdin.write(
     JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) +
       '\n',
@@ -186,7 +194,7 @@ test(
     const built = await buildIntegrations({ out: output });
     assert.deepEqual(
       built.map((item) => item.file),
-      ['irori-jobs-0.2.0.mcpb', 'irori-chatgpt-0.2.0.zip'],
+      ['irori-jobs-0.3.0.mcpb', 'irori-chatgpt-0.3.0.zip'],
     );
     assert.equal(await readFile(unrelated, 'utf8'), 'Unrelated task evidence.');
     for (const item of built) assert.match(item.sha256, /^[a-f0-9]{64}$/);
@@ -269,7 +277,7 @@ test(
     const privateDirectory = path.join(state, 'irori-cli');
     await mkdir(privateDirectory, { recursive: true, mode: 0o700 });
     const descriptorFile = path.join(privateDirectory, 'irori-chatgpt.json');
-    let requests = 0;
+    const requests = [];
     const info = {
       connection: {
         id: 'fixture-grant',
@@ -278,16 +286,58 @@ test(
         agent: 'codex',
         access: 'default',
         allowJobs: false,
+        fileAccess: 'read-write',
       },
       workspace: { id: 'fixture-workspace', name: 'Packaged workspace' },
       vaults: [{ scopeId: 'fixture-vault', name: 'Fixture vault' }],
+      capabilities: [
+        'vaults.list',
+        'files.list',
+        'files.read',
+        'files.search',
+        'files.write',
+      ],
     };
-    const server = http.createServer((request, response) => {
-      requests++;
-      assert.equal(request.method, 'GET');
-      assert.equal(request.url, '/v1/info');
+    const vaults = [
+      {
+        scopeId: 'fixture-vault',
+        name: 'Fixture vault',
+        layers: ['Knowledge_Base'],
+        knowledgeRoot: 'Knowledge_Base',
+        contentRoots: [],
+      },
+    ];
+    let document = {
+      scopeId: 'fixture-vault',
+      path: 'Knowledge_Base/plan.md',
+      text: '# Saved plan',
+      hash: 'b'.repeat(64),
+      layer: 'Knowledge_Base',
+      readOnly: false,
+      hasDraft: false,
+    };
+    const server = http.createServer(async (request, response) => {
+      requests.push(request.url);
       assert.equal(request.headers.authorization, `Bearer ${token}`);
-      response.end(JSON.stringify({ version: 1, info }));
+      if (request.url === '/v1/info') {
+        assert.equal(request.method, 'GET');
+        response.end(JSON.stringify({ version: 1, info }));
+      } else if (request.url === '/v1/vaults') {
+        assert.equal(request.method, 'GET');
+        response.end(JSON.stringify({ version: 1, vaults }));
+      } else {
+        assert.equal(request.method, 'POST');
+        const chunks = [];
+        for await (const chunk of request) chunks.push(chunk);
+        const input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        assert.equal(input.scopeId, 'fixture-vault');
+        assert.equal(input.path, document.path);
+        if (request.url === '/v1/files/write') {
+          assert.equal(input.expectedHash, document.hash);
+          document = { ...document, text: input.text, hash: 'c'.repeat(64) };
+        } else assert.equal(request.url, '/v1/files/read');
+        response.end(JSON.stringify({ version: 1, document }));
+      }
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     t.after(
@@ -327,7 +377,7 @@ test(
       ['ChatGPT', chatgpt],
     ]) {
       await t.test(
-        `${name} extracted bundle lists five tools and calls info against its private desktop grant`,
+        `${name} extracted bundle lists ten tools and reads/writes through its private desktop grant`,
         async (t) => {
           const config =
             name === 'Claude'
@@ -363,6 +413,32 @@ test(
             }),
           );
           assert.deepEqual(result, { version: 1, info });
+          const discovered = toolData(
+            await session.request('tools/call', {
+              name: 'irori_vaults_list',
+              arguments: {},
+            }),
+          );
+          assert.deepEqual(discovered.vaults, vaults);
+          const read = toolData(
+            await session.request('tools/call', {
+              name: 'irori_files_read',
+              arguments: { vault: 'fixture-vault', path: document.path },
+            }),
+          );
+          assert.deepEqual(read.document, document);
+          const saved = toolData(
+            await session.request('tools/call', {
+              name: 'irori_files_write',
+              arguments: {
+                vault: 'fixture-vault',
+                path: document.path,
+                text: `# ${name} saved plan`,
+                ifHash: read.document.hash,
+              },
+            }),
+          );
+          assert.equal(saved.document.text, `# ${name} saved plan`);
           assert.doesNotMatch(
             JSON.stringify(result) + session.stderr(),
             new RegExp(token),
@@ -370,7 +446,8 @@ test(
         },
       );
     }
-    assert.equal(requests, 2);
+    for (const route of ['/v1/vaults', '/v1/files/read', '/v1/files/write'])
+      assert.equal(requests.filter((value) => value === route).length, 2, route);
 
     await t.test(
       'launcher rejects an unsupported runtime and reports a missing payload without protocol noise',

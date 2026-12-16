@@ -446,11 +446,16 @@ test('incur stdio MCP exposes only typed desktop tools and calls the configured 
   const list = await session.request('tools/list', {});
   const tools = list.result.tools;
   assert.deepEqual(tools.map((tool) => tool.name).sort(), [
+    'irori_files_list',
+    'irori_files_read',
+    'irori_files_search',
+    'irori_files_write',
     'irori_info',
     'irori_jobs_cancel',
     'irori_jobs_get',
     'irori_jobs_start',
     'irori_jobs_wait',
+    'irori_vaults_list',
   ]);
   assert.equal(
     tools.find((tool) => tool.name === 'irori_info').annotations.readOnlyHint,

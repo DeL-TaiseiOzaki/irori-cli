@@ -1,9 +1,9 @@
 {
   "manifest_version": "0.3",
   "name": "irori-jobs",
-  "display_name": "irori Jobs",
-  "version": "0.2.0",
-  "description": "Submit and inspect native vault jobs in your running irori desktop.",
+  "display_name": "irori Vaults",
+  "version": "0.3.0",
+  "description": "Discover and read your irori second-brain vaults, save Knowledge notes, or delegate native jobs.",
   "author": {
     "name": "DeL-TaiseiOzaki"
   },

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "irori-jobs",
-  "version": "0.2.0",
-  "description": "Submit and inspect native vault jobs in your running irori desktop.",
+  "version": "0.3.0",
+  "description": "Discover and read your irori second-brain vaults, save Knowledge notes, or delegate native jobs.",
   "author": {
     "name": "DeL-TaiseiOzaki"
   },

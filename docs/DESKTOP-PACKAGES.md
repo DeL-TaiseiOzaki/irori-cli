@@ -1,13 +1,16 @@
 # Local desktop packages
 
-The installer packages wrap the same incur CLI and its five stdio MCP tools.
+The 0.3 source installer packages wrap the same incur CLI and its ten stdio
+MCP tools for vault discovery, saved files and optional native-agent jobs.
 They contain compiled JavaScript and locked production dependencies, but no
 Node executable, connection descriptor, token or developer-specific path.
 Nothing is downloaded when the MCP server starts.
 
-Requires irori 0.3.54 preview 1 or later, running on the same computer, and
+File tools require irori 0.3.56 preview 1 or later, running on the same computer, and
 Node `^24.15.0 || >=26.0.0`. Node 25 is outside that baseline. These packages
 do not establish mobile access or replace a vendor's connected-computer setup.
+The 0.3 packages are not yet published. Published 0.2.0 packages contain five
+metadata/job tools and require irori 0.3.54 preview 1 or later.
 
 ## Build the artifacts
 
@@ -33,8 +36,8 @@ Outputs:
 
 | Artifact | Purpose |
 | --- | --- |
-| `irori-jobs-0.2.0.mcpb` | Claude Desktop local extension |
-| `irori-chatgpt-0.2.0.zip` | Generic local ChatGPT/Agent Plugins package |
+| `irori-jobs-0.3.0.mcpb` | Claude Desktop local extension |
+| `irori-chatgpt-0.3.0.zip` | Generic local ChatGPT/Agent Plugins package |
 
 Build these from the exact release source when distributing them. Do not put
 connection files into either artifact. Packaging is independent of installing
@@ -44,14 +47,17 @@ into a person's desktop client: the builder does not change client settings.
 
 1. Install a supported Node version and the matching irori desktop.
 2. In irori **Settings → External tools**, create a connection. Select its
-   workspace and local vaults, and optionally enable native-agent jobs. Note
+   workspace and local vaults, explicitly choose file access, and optionally
+   enable native-agent jobs. Existing connections retain no file permission. Note
    the private connection file location shown in settings.
 3. Import the `.mcpb` using Claude Desktop's local extension installation
    workflow. Select the compatible Node executable and that connection file
    in the extension's required settings. The file stays on this computer;
    neither its contents nor its token belongs in a chat.
-4. Enable the extension and inspect `irori_info` before requesting a small
-   task in a disposable vault. Review the dedicated conversation in irori.
+4. Enable the extension, inspect `irori_info` and `irori_vaults_list`, and read
+   a saved file in a disposable vault. Test an authorized Knowledge note write
+   with its read hash or create mode. For a native job, review its dedicated
+   conversation in irori.
 
 The manifest uses version 0.3, `${user_config.node_path}` as its command, and
 `${__dirname}/server/start.cjs` with `--connection-file` and `--mcp` as its
@@ -65,12 +71,14 @@ and [Claude local extension setup](https://support.claude.com/en/articles/109493
    environment can find on `PATH`. A successful terminal check alone does not
    establish the GUI client's environment.
 2. In irori's standard desktop profile create a connection with the exact ID
-   **`irori-chatgpt`**. Choose its local vaults and whether jobs are permitted.
+   **`irori-chatgpt`**. Choose its local vaults, file access and whether jobs are
+   permitted separately.
 3. Extract the ZIP and register the package using the host's documented local
    marketplace workflow. Follow the current [plugin packaging instructions](https://developers.openai.com/plugins/build/plugins)
    for installation into that host; this repository does not edit its settings.
-4. In a local desktop task, inspect `irori_info`, then try a requested task in
-   a disposable vault. Native permissions and questions are answered in irori.
+4. In a local desktop task, inspect `irori_info` and `irori_vaults_list`, then
+   search/read a disposable Knowledge note and try an authorized write.
+   Native-job permissions and questions are answered in irori.
 
 The Agent Plugins 1.0 package declares that it needs a local executor. Its MCP
 entry uses bare `node`, `${PLUGIN_ROOT}/server/start.cjs`,
@@ -98,7 +106,8 @@ They do not establish Claude's real file-picker behavior, ChatGPT Desktop's
 GUI `PATH`, marketplace installation/caching, or a real provider task.
 
 Before claiming vendor acceptance, install each package in the actual desktop,
-check the five tools, submit a disposable-vault job, answer any native question
-in irori and retrieve the result in the originating thread. Duet/Dots delegation
+check all ten tools, search/read and save a disposable Knowledge note, then
+submit a disposable-vault job if enabled, answer any native question in irori
+and retrieve the result in the originating thread. Duet/Dots delegation
 to that computer is another check; a desktop-only plugin is not automatically
 available to mobile/cloud threads. See [INTEGRATIONS](INTEGRATIONS.md).

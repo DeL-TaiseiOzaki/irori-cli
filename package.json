@@ -1,7 +1,7 @@
 {
   "name": "irori-cli",
-  "version": "0.2.0",
-  "description": "Operate irori desktop jobs from external agents and scripts",
+  "version": "0.3.0",
+  "description": "Read and save irori vault files or delegate native jobs from external agents and scripts",
   "type": "module",
   "license": "MIT",
   "repository": {

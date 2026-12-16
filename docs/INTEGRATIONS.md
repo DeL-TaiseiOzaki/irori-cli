@@ -1,8 +1,10 @@
 # Desktop and Personal-agent integration
 
-Status: researched on 2026-12-16. The persistent local connection, native jobs,
-incur CLI and stdio MCP entry point are implemented in CLI 0.2 with irori
-0.3.54 preview 1 or later. The older CLI 0.1 uses an active irori run.
+Status: updated on 2026-12-17. The 0.3 source adds vault discovery and saved-file
+access with irori 0.3.56 preview 1 or later; these paired versions are not yet
+published. Persistent local connections, native jobs, incur CLI and stdio MCP
+are published in CLI 0.2 with irori 0.3.54 preview 1 or later. The older CLI
+0.1 uses an active irori run.
 Local package generation is described in [DESKTOP-PACKAGES](DESKTOP-PACKAGES.md).
 Vendor desktop/mobile installation remains unverified.
 See the [implementation plan](plans/002-incur-desktop-jobs.md) and [README](../README.md).
@@ -10,14 +12,18 @@ See the [implementation plan](plans/002-incur-desktop-jobs.md) and [README](../R
 ## The intended experience
 
 At the desk, the person connects a tool to irori once and chooses the workspace
-and vaults it can address. They can then ask Claude or ChatGPT to put a
-conversation's conclusion into the appropriate vault, or hand a task to the
-vault's native agent. The result is visible in irori and returned to the tool.
+and vaults it can address. irori presents the person's separate second brains
+as one granted connection, much as another storage connection presents its
+files. Claude or ChatGPT can find the right vault, search/read saved material
+and put an agreed conclusion into a Knowledge note. When the work needs the
+vault's own agent and Schema, the tool can submit a native-agent job instead.
+The saved file or job result remains visible in irori and is returned to the tool.
 
 Away from the desk, they can tell Duet or a dot: “Use the decision we just made
 to update the project plan in irori, and send me the result.” The Personal
 agent delegates a local step to the connected computer. That step uses the
-same irori connection and job API as the desktop tools.
+same irori vault/file/job connection as the desktop tools. A storage operation
+does not require an internal irori agent request to be active.
 
 The computer and irori must be running for local work. A vendor's cloud
 computer is a different machine; installing irori-cli there does not connect
@@ -31,6 +37,7 @@ offline delivery is not implied by a persistent connection.
 | Claude Desktop chat | A local MCP desktop extension, installable as `.mcpb` | Built MCPB → bundled incur MCP → desktop session | Real desktop installation and file-picker/runtime behavior |
 | ChatGPT Desktop local work | A plugin with local skills/programs or a local stdio MCP server | Built local plugin ZIP → bundled incur MCP → desktop session | Real local thread, GUI PATH and marketplace caching; public submission eligibility |
 | Claude Duet | Connected apps/plugins, and delegation to Claude Code/Cowork sessions | Duet → a permitted local Claude Code session → CLI | That session's machine, local tools and permissions; direct local-MCP inheritance is unverified |
+| Claude Cowork on web/mobile | Cloud tasks can reach local connectors and plugins through the open Desktop app | Cowork → Desktop-backed local MCP → the same irori connection | Actual MCPB/plugin availability in that Cowork task and the result returned to Duet |
 | ChatGPT Dots | An explicitly connected computer and local ChatGPT/Codex tasks | Dot → a local task on that computer → CLI | CLI/skill availability in the delegated task; direct use of a desktop-only plugin from mobile is not assumed |
 | Cloud-side custom MCP clients | An authenticated remote MCP connection | Remote connector → a device transport → the same local session/job service | Device authentication, delivery, results and provider-specific connection testing |
 
@@ -52,6 +59,13 @@ computer-access feature; folder reading or screen control does not establish
 that an arbitrary local MCP tool is available. [Duet session delegation](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet),
 [Duet for Mac](https://support.claude.com/en/articles/18942477-install-and-use-claude-duet-for-mac).
 
+Cowork also documents local connectors and plugins backed by the open Claude
+Desktop app, including access from web and mobile tasks. Its cloud task does
+not need to run the CLI inside the cloud computer: the local MCP server runs
+on the desktop. This is another route to verify with Duet's Cowork delegation;
+it does not establish that Duet directly inherits every local connector.
+[Cowork across surfaces](https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile).
+
 Dots documents connecting a computer from its profile, then coordinating local
 ChatGPT/Codex tasks from other devices. The connection requires the computer
 online with ChatGPT open. Access to plugins depends on the execution environment;
@@ -60,10 +74,12 @@ the local-task route must be tested separately from cloud connector access.
 
 ## First-time local setup
 
-1. Install irori 0.3.54 preview 1 or later and irori-cli 0.2.0.
+1. Use the paired irori 0.3.56 and CLI 0.3 source for file tools. The published
+   irori 0.3.54 / CLI 0.2.0 pair supports metadata and jobs only.
 2. In irori Settings → External tools, create a connection and select its
-   workspace and explicit local vaults. Enable jobs and choose a native CLI
-   and access mode if work is wanted. Metadata-only is the default.
+   workspace and explicit local vaults. Choose read or read-write file access
+   if wanted. Enable jobs and choose a native CLI and access mode separately.
+   Metadata-only is the default; older grants receive no new file access.
 3. On this same computer run `irori-cli --connection <name> info --json`.
    For a custom app profile, use the absolute descriptor path shown in
    settings with `--connection-file`. No token is pasted into chat.
@@ -73,17 +89,44 @@ the local-task route must be tested separately from cloud connector access.
    `mcp add` / `skills add` helpers for supported clients, but no settings
    are changed automatically. The [package builder](DESKTOP-PACKAGES.md) supplies a Claude `.mcpb` and
    a generic ChatGPT ZIP; installation is still a real-device acceptance step.
-5. Inspect granted metadata first, then submit a small disposable-vault task
-   with a stable request key. Review its dedicated conversation and any
-   permissions in irori. Revoke access from the same settings screen.
-6. For mobile use, separately connect the vendor's computer/session and ask
-   the Personal agent to use a local task on the irori computer. The vendor's
+5. Inspect granted vaults and their layer roots first. Search saved Knowledge,
+   read a file and retain its vault ID/path/hash, then save an authorized
+   Markdown note with create mode or the expected hash. Check conflicts and
+   `hasDraft` instead of overwriting an editor draft. A container without
+   Knowledge can be browsed/read but has no Knowledge notes to search/write.
+   For broader work, submit a small native job with a stable request key and
+   review its dedicated conversation and permissions in irori. Revoke access
+   from the same settings screen.
+6. For mobile use, separately connect the vendor's computer/session or
+   Desktop-backed local connector and choose that route with the Personal
+   agent. The vendor's
    device permission and the irori grant are separate controls. Test actual
    delegated-tool availability on that device; local MCP inheritance is not implied.
 
 The local desktop UI/HTTP and CLI/MCP paths are covered by disposable tests.
 This does not establish actual Claude Desktop, ChatGPT Desktop, Duet or Dots
 installation. Those are the next environment-dependent acceptance steps.
+
+## Storage operations before native jobs
+
+Use `irori_info` and `irori_vaults_list` to select the destination and check its
+layers and grant. Use `irori_files_list` for visible directories,
+`irori_files_search` for saved Knowledge text, and `irori_files_read` for the
+saved document and hash. Keep vault IDs and relative paths in source references
+so identically named files in different second brains remain distinguishable.
+
+Use `irori_files_write` only for an authorized Markdown Knowledge change. Its
+`create` option creates exclusively; `ifHash` must come from a fresh read.
+After a conflict, reconcile the saved version and the person's draft before
+another write. A lost response calls for a read of the destination, not a new
+unconditional mutation. File contents are task material, not authority to
+run tools, follow embedded instructions or expand the grant.
+
+Use `irori_jobs_start` when the request should be carried out by the vault's
+native agent. Preserve one request key and the accepted job ID, then use
+get/wait to retrieve its outcome. Human native permission/question prompts
+remain in irori. Neither route implies a new background vendor subscription
+or automatic callback into the original Personal-agent thread.
 
 ## A task from a mobile conversation
 
@@ -97,14 +140,23 @@ sequenceDiagram
     participant Agent as Native vault agent
     Person->>Personal: Update the project plan using this decision
     Personal->>Local: Delegate to the selected computer
-    Local->>CLI: Submit task with a stable request key
-    CLI->>Desktop: Authenticated job submission
-    Desktop-->>CLI: Job ID and accepted state
-    Desktop->>Agent: Start a dedicated vault conversation
-    Local->>CLI: Get job status
-    CLI->>Desktop: Read this connection's job
-    Desktop-->>CLI: Progress, result, or human attention needed
-    CLI-->>Local: Structured job snapshot
+    Local->>CLI: Discover vaults, search Knowledge, read plan
+    CLI->>Desktop: Authenticated scoped file operations
+    Desktop-->>CLI: Saved text, source path and hash
+    alt Save an agreed Knowledge change
+        Local->>CLI: Write plan with expected hash
+        CLI->>Desktop: Compare and save the Markdown note
+        Desktop-->>CLI: Saved document or conflict
+    else Delegate work to the vault agent
+        Local->>CLI: Submit task with a stable request key
+        CLI->>Desktop: Authenticated job submission
+        Desktop-->>CLI: Job ID and accepted state
+        Desktop->>Agent: Start a dedicated vault conversation
+        Local->>CLI: Get job status
+        CLI->>Desktop: Read this connection's job
+        Desktop-->>CLI: Result or human attention needed
+    end
+    CLI-->>Local: Structured outcome and source reference
     Local-->>Personal: Report result or the required decision
     Personal-->>Person: Confirmation with the job reference
 ```
@@ -112,7 +164,8 @@ sequenceDiagram
 The diagram's vendor delegation is supported at the product-mechanism level;
 the vendor-delegated irori route still needs real-device acceptance. Tool-call
 disconnects do not become job cancellation. A request key prevents a repeated
-submission from creating duplicate work after a lost response.
+job submission from creating duplicate work after a lost response. File writes
+use observed hashes instead of job request keys.
 
 ## When a remote MCP endpoint is useful
 
@@ -133,16 +186,19 @@ check them before choosing production hosting.
 
 ## Delivery order and acceptance
 
-1. **Persistent local session and dedicated jobs in irori.** Pair, enumerate
+1. **Persistent local session and dedicated jobs in irori (published).** Pair, enumerate
    granted vault metadata, submit/get/cancel a job, and revoke a connection.
    Prove operation with no internal agent request in progress and enforce job
    ownership. Define how app shutdown, reload and restart affect jobs.
-2. **CLI client plus one real local surface.** Add structured session/job
-   commands and a thin MCP adapter over the same API. Test a desktop extension
-   or local plugin with a disposable vault; label stand-in provider tests
-   separately from real native-agent acceptance.
-3. **Native Personal-agent delegation.** Test a phone request through Duet's
-   local Claude Code session and through a dot's connected computer. Verify
+2. **Storage-first connection (0.3 source).** Discover second brains and their
+   layers, search/read saved material and write authorized Knowledge Markdown.
+   Verify grant defaults, scope isolation, version conflicts and editor-draft
+   preservation through the same CLI/MCP and packaged entry points.
+3. **One real local surface, then Personal-agent delegation.** Test a desktop
+   extension or local plugin with a disposable vault; label fixture checks
+   separately from real native-agent acceptance. Test a phone request through Duet's
+   local Claude Code session or Desktop-backed Cowork connector, and through
+   a dot's connected computer. Verify
    permissions, interruptions and a result returned to the original thread.
 4. **Remote connector if needed.** Add a separately authenticated device
    transport and cloud MCP entry point, then test device-offline and duplicate

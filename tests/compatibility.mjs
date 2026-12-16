@@ -235,7 +235,7 @@ test(
       connection.connectionPath,
     ]);
     const tools = await session.request('tools/list', {});
-    assert.equal(tools.result.tools.length, 5);
+    assert.equal(tools.result.tools.length, 10);
     const call = async (name, args) =>
       toolData(await session.request('tools/call', { name, arguments: args }));
     const connected = await call('irori_info', {});
@@ -352,6 +352,159 @@ test(
     assert.equal(agents.anyBusy, false);
     await external.revokeConnection(connection.id);
     await run(['info'], 3);
+    assert.equal(session.stderr(), '');
+  },
+);
+
+test(
+  'CLI and MCP browse second brains and save versioned Knowledge notes through the actual desktop file service',
+  { timeout: 60000 },
+  async (t) => {
+    const source = path.resolve(process.env.IRORI_SOURCE);
+    const fromSource = (file) =>
+      import(pathToFileURL(path.join(source, file)).href);
+    const [
+      { FileService },
+      { SearchService },
+      { ExternalAccessService },
+      { externalVaultFiles },
+    ] = await Promise.all([
+      fromSource('src/host/files.ts'),
+      fromSource('src/host/search.ts'),
+      fromSource('src/host/external-access.ts'),
+      fromSource('src/host/external-vault-files.ts'),
+    ]);
+    const root = await fixture(t);
+    const files = new FileService(path.join(root, 'storage-device'));
+    await files.init();
+    const researchRoot = path.join(root, 'research');
+    const containerRoot = path.join(root, 'container');
+    const privateRoot = path.join(root, 'private');
+    await mkdir(path.join(researchRoot, 'Knowledge_Base'), { recursive: true });
+    await mkdir(path.join(researchRoot, '.hidden'), { recursive: true });
+    await mkdir(containerRoot);
+    await mkdir(path.join(privateRoot, 'Knowledge_Base'), { recursive: true });
+    const notePath = 'Knowledge_Base/plan.md';
+    const original = '# Project plan\n\nThe lighthouse decision is recorded here.\n';
+    await writeFile(path.join(researchRoot, notePath), original);
+    await writeFile(path.join(researchRoot, 'AGENTS.md'), '# Visible Schema\n');
+    await writeFile(path.join(researchRoot, '.hidden', 'private.md'), 'Never exposed.');
+    await writeFile(path.join(privateRoot, 'Knowledge_Base', 'private.md'), 'Private second brain.');
+    const research = await files.register(researchRoot, 'Research', 'personal', ['Knowledge_Base']);
+    const container = await files.register(containerRoot, 'Project container', 'personal', ['contents']);
+    const privateVault = await files.register(privateRoot, 'Private', 'personal', ['Knowledge_Base']);
+    const workspace = {
+      id: randomUUID(),
+      name: 'Personal-agent storage fixture',
+      scopeIds: [research.scopeId, container.scopeId, privateVault.scopeId],
+    };
+    const host = {
+      catalog: async () => ({
+        workspaces: [workspace],
+        vaults: files.list().map(({ scopeId, name }) => ({ scopeId, name })),
+      }),
+      start: async () => assert.fail('Storage commands must not start a native agent.'),
+      cancel: async () => assert.fail('Storage commands must not cancel a native agent.'),
+      files: externalVaultFiles({ files, search: new SearchService(files) }),
+    };
+    const connectionsDir = path.join(root, 'storage-connections');
+    let external = new ExternalAccessService(files.dataDir, host, { connectionsDir });
+    await external.init();
+    t.after(() => external.close());
+    const grant = {
+      label: 'Personal-agent storage fixture',
+      workspaceId: workspace.id,
+      scopeIds: [research.scopeId, container.scopeId],
+      agent: 'codex',
+      access: 'default',
+      allowJobs: false,
+    };
+    const writer = await external.createConnection({ ...grant, name: 'storage-write', fileAccess: 'read-write' });
+    const reader = await external.createConnection({ ...grant, name: 'storage-read', fileAccess: 'read' });
+    const metadata = await external.createConnection({ ...grant, name: 'storage-metadata' });
+    const command = async (connection, args, successful = true) => {
+      const result = await cli([
+        '--connection-file', connection.connectionPath, ...args, '--json',
+      ]);
+      if (successful) assert.equal(result.code, 0, result.stdout + result.stderr);
+      else assert.notEqual(result.code, 0, result.stdout + result.stderr);
+      return successful ? JSON.parse(result.stdout) : result.stdout + result.stderr;
+    };
+    const run = (args, successful = true) => command(writer, args, successful);
+    const info = (await run(['info'])).info;
+    assert.equal(info.connection.fileAccess, 'read-write');
+    assert.equal(info.connection.allowJobs, false);
+    const discovery = (await run(['vaults', 'list'])).vaults;
+    assert.deepEqual(discovery.map((vault) => vault.scopeId).sort(), [research.scopeId, container.scopeId].sort());
+    assert.deepEqual(discovery.find((vault) => vault.scopeId === research.scopeId).layers, ['Knowledge_Base']);
+    assert.equal(discovery.find((vault) => vault.scopeId === research.scopeId).knowledgeRoot, 'Knowledge_Base');
+    assert.deepEqual(discovery.find((vault) => vault.scopeId === container.scopeId).layers, ['contents']);
+    assert.ok(!JSON.stringify(discovery).includes(root));
+
+    const listing = await run(['files', 'list', research.scopeId]);
+    assert.ok(listing.entries.some((entry) => entry.path === 'Knowledge_Base'));
+    assert.ok(listing.entries.some((entry) => entry.path === 'AGENTS.md'));
+    assert.ok(!listing.entries.some((entry) => entry.path.startsWith('.')));
+    const found = (await run(['files', 'search', 'Research', 'lighthouse'])).search;
+    assert.equal(found.layer, 'Knowledge_Base');
+    assert.equal(found.hits[0].path, notePath);
+    assert.equal(found.scopeId, research.scopeId);
+    const empty = (await run(['files', 'search', container.scopeId, 'lighthouse'])).search;
+    assert.deepEqual(empty.hits, []);
+    assert.equal(empty.incomplete, false);
+    const read = (await run(['files', 'read', research.scopeId, notePath])).document;
+    assert.equal(read.text, original);
+    assert.match(read.hash, /^[a-f0-9]{64}$/);
+    assert.equal(read.hasDraft, false);
+    assert.equal(read.readOnly, false);
+    assert.equal((await command(reader, ['files', 'read', research.scopeId, notePath])).document.readOnly, true);
+    assert.match(await command(metadata, ['files', 'read', research.scopeId, notePath], false), /FORBIDDEN|file access|read access/i);
+    assert.match(await command(reader, ['files', 'write', research.scopeId, notePath, '# Refused', '--if-hash', read.hash], false), /FORBIDDEN|write|cannot edit/i);
+    assert.match(await run(['files', 'read', privateVault.scopeId, 'Knowledge_Base/private.md'], false), /not available|not granted|FORBIDDEN/i);
+    assert.match(await run(['files', 'read', research.scopeId, '.hidden/private.md'], false), /invalid|visible|hidden|path/i);
+
+    const nextText = '# Project plan\n\nThe lighthouse decision has been approved.\n';
+    const updated = (await run(['files', 'write', research.scopeId, notePath, nextText, '--if-hash', read.hash])).document;
+    assert.equal(updated.text, nextText);
+    assert.notEqual(updated.hash, read.hash);
+    assert.match(await run(['files', 'write', research.scopeId, notePath, '# Stale', '--if-hash', read.hash], false), /CONFLICT/i);
+    assert.equal(await readFile(path.join(researchRoot, notePath), 'utf8'), nextText);
+
+    const draftText = '# My unsaved editor draft\n';
+    await files.draft({ scopeId: research.scopeId, path: notePath, text: draftText, hash: updated.hash });
+    const withDraft = (await run(['files', 'read', research.scopeId, notePath])).document;
+    assert.equal(withDraft.hasDraft, true);
+    assert.equal(withDraft.text, nextText);
+    assert.ok(!JSON.stringify(withDraft).includes(draftText));
+    assert.match(await run(['files', 'write', research.scopeId, notePath, '# Do not replace draft', '--if-hash', updated.hash], false), /CONFLICT|draft/i);
+    assert.equal((await files.read(research.scopeId, notePath)).draft.text, draftText);
+    assert.equal(await readFile(path.join(researchRoot, notePath), 'utf8'), nextText);
+
+    const session = await mcp(t, ['--connection-file', writer.connectionPath]);
+    const call = async (name, args) => toolData(await session.request('tools/call', { name, arguments: args }));
+    const mcpVaults = await call('irori_vaults_list', {});
+    assert.deepEqual(mcpVaults.vaults, discovery);
+    const createdPath = 'Knowledge_Base/conclusion.md';
+    const created = await call('irori_files_write', {
+      vault: research.scopeId, path: createdPath, text: '# Agreed conclusion\n', create: true,
+    });
+    assert.equal(created.document.text, '# Agreed conclusion\n');
+    assert.match(await run(['files', 'write', research.scopeId, createdPath, '# Duplicate', '--create'], false), /CONFLICT|exist/i);
+    const mcpRead = await call('irori_files_read', { vault: research.scopeId, path: createdPath });
+    assert.equal(mcpRead.document.hash, created.document.hash);
+    const mcpSearch = await call('irori_files_search', { vault: research.scopeId, query: 'Agreed conclusion' });
+    assert.equal(mcpSearch.search.hits[0].path, createdPath);
+    const mcpList = await call('irori_files_list', { vault: research.scopeId, path: 'Knowledge_Base', limit: 1 });
+    assert.equal(mcpList.entries.length, 1);
+    assert.equal(mcpList.nextOffset, 1);
+
+    await external.close();
+    external = new ExternalAccessService(files.dataDir, host, { connectionsDir });
+    await external.init();
+    assert.equal((await command(metadata, ['info'])).info.connection.fileAccess, 'none');
+    assert.equal((await run(['files', 'read', research.scopeId, createdPath])).document.hash, created.document.hash);
+    await external.revokeConnection(writer.id);
+    await run(['files', 'read', research.scopeId, createdPath], false);
     assert.equal(session.stderr(), '');
   },
 );

@@ -1,5 +1,34 @@
 # Progress
 
+## 2026-12-17: storage-first Personal-agent connection (0.3 source)
+
+The current feature branch adds direct access to the separate second brains
+managed by irori, paired with desktop 0.3.56. CLI 0.3.0 and that desktop change
+are not yet published; the published 0.2.0 assets below remain metadata/job
+clients.
+
+`vaults list` discovers the granted local vaults and relative layer roots.
+`files list/read/search/write` browse saved visible files, search Knowledge and
+create/update Knowledge Markdown with version checks. File permission is
+independent of native jobs and defaults to none, including for older grants.
+Writes preserve divergent editor drafts, and read replies never return draft
+text. The original job lifecycle and legacy run bridge remain available.
+
+The same operations are exposed as ten typed MCP tools. Shared instructions
+and the packaged skill guide Personal agents through choosing a vault,
+retaining source IDs/paths/hashes, saving an authorized conclusion and using a
+native job when the vault's agent should perform the work. Search is
+Knowledge-only; containers without Knowledge can still be browsed/read.
+
+Build, all 54 CLI/artifact tests and all three actual-irori compatibility
+cases passed. Disposable coverage includes CLI/MCP storage operations against
+the actual desktop file service, conflict/draft/grant/restart/revocation
+behavior, and extracted desktop bundles calling vault discovery, read and
+compare-and-save. Native execution in these tests uses protocol stand-ins.
+Real vendor installation, native-provider execution and Duet/Dots delegation
+remain unverified and require their separate acceptance. There is no new
+remote relay, public endpoint, mobile installation or offline queue.
+
 ## 2026-12-16: irori-cli 0.2.0 and irori 0.3.54 previews published
 
 [CLI PR #5](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/5) and

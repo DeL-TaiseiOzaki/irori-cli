@@ -2,7 +2,7 @@
 
 irori-cli is distributed as a compiled npm tarball attached to a GitHub
 Release in this repository. The package requires Node.js. Version 0.1 has no
-runtime dependencies; the 0.2 package depends on pinned incur,
+runtime dependencies; the 0.2 and 0.3 packages depend on pinned incur,
 which npm resolves during installation. Installing a release tarball does not
 require an npm registry account.
 There is no automatic release or registry publication workflow.
@@ -54,11 +54,14 @@ checksum against the locally tested tarball, and install the downloaded
 tarball. Confirm the installed version and help again. Confirm the release
 tag resolves to the verified source commit and that `main` checks passed.
 
-The install command for 0.2.0 is:
+The published install command for 0.2.0 (metadata and native jobs only) is:
 
 ```sh
 npm install --global https://github.com/DeL-TaiseiOzaki/irori-cli/releases/download/v0.2.0/irori-cli-0.2.0.tgz
 ```
+
+The 0.3 source adds file tools paired with irori 0.3.56 or later. Do not replace
+this install URL with a 0.3 URL until that release and its assets exist.
 
 When the workspace pin needs updating after a merge, do it in dev-irori's own
 pull request with `git submodule update --remote irori-cli`. Package releases
