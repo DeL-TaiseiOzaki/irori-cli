@@ -7,6 +7,11 @@ which npm resolves during installation. Installing a release tarball does not
 require an npm registry account.
 There is no automatic release or registry publication workflow.
 
+Claude's searchable directory is a separate distribution target. It requires
+a plugin bundle sourced from GitHub; new MCPB desktop-extension listings are
+no longer accepted. The current release artifacts are not yet a Claude
+directory submission. See [publication requirements and gaps](research/2026-12-17-claude-directory.md).
+
 ## Prepare a release
 
 1. Merge the reviewed changes into `main` after the Linux, macOS and Windows

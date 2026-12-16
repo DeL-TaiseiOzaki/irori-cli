@@ -9,6 +9,12 @@ Local package generation is described in [DESKTOP-PACKAGES](DESKTOP-PACKAGES.md)
 Vendor desktop/mobile installation remains unverified.
 See the [implementation plan](plans/002-incur-desktop-jobs.md) and [README](../README.md).
 
+For discovery by searching inside Claude, use the current
+[directory publication route](research/2026-12-17-claude-directory.md).
+New MCPB directory submissions are no longer accepted. A plugin bundle's
+local server also has different execution support from a separately installed
+Desktop connector; account sync alone does not establish cloud access.
+
 ## The intended experience
 
 At the desk, the person connects a tool to irori once and chooses the workspace

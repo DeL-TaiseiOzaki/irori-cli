@@ -29,6 +29,13 @@ Real vendor installation, native-provider execution and Duet/Dots delegation
 remain unverified and require their separate acceptance. There is no new
 remote relay, public endpoint, mobile installation or offline queue.
 
+[Claude directory research](docs/research/2026-12-17-claude-directory.md)
+records the current publication path: new MCPB listings are no longer
+accepted, so searchable distribution needs a Claude plugin bundle. Runtime
+source packaging, setup on each surface, per-tool titles and real-client
+acceptance remain work before submission. No developer-portal submission has
+been made.
+
 ## 2026-12-16: irori-cli 0.2.0 and irori 0.3.54 previews published
 
 [CLI PR #5](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/5) and

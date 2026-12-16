@@ -12,6 +12,12 @@ do not establish mobile access or replace a vendor's connected-computer setup.
 The 0.3 packages are not yet published. Published 0.2.0 packages contain five
 metadata/job tools and require irori 0.3.54 preview 1 or later.
 
+These artifacts are for local installation. Anthropic's current directory no
+longer accepts new MCPB desktop-extension listings; searchable distribution
+requires a Claude plugin bundle, with a separately submitted remote connector
+if used. See [the directory publication research](research/2026-12-17-claude-directory.md)
+for requirements and the current implementation gaps.
+
 ## Build the artifacts
 
 From a checkout with development dependencies installed:
