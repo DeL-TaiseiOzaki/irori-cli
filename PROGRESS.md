@@ -1,5 +1,41 @@
 # Progress
 
+## 2026-12-16: irori-cli 0.2.0 and irori 0.3.54 previews published
+
+[CLI PR #5](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/5) and
+[PR #6](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/6) merged to `main`
+(`746bf1f`), and GitHub prerelease
+[v0.2.0](https://github.com/DeL-TaiseiOzaki/irori-cli/releases/tag/v0.2.0) is
+published with `irori-cli-0.2.0.tgz`, `irori-jobs-0.2.0.mcpb`,
+`irori-chatgpt-0.2.0.zip`, and `SHA256SUMS` (all three OS CI checks, 44
+CLI/artifact tests, both actual-irori compatibility cases, and anonymous
+download checks passed).
+
+The paired desktop [irori PR #480](https://github.com/DeL-TaiseiOzaki/irori/pull/480)
+passed all CI checks including `package (macos-latest, darwin, arm64)` (run
+`49658748094`) and merged to `irori` `main`
+(`9066cb202d428c329637f8f52893d55fe6142fa3`). Automatic publication run
+`49727340536` (`decide`, `release`, `website`, `drift`) published
+[v0.3.54-preview.1](https://github.com/DeL-TaiseiOzaki/irori/releases/tag/v0.3.54-preview.1).
+Anonymous download verification matched `SHA256SUMS.txt` for
+`irori-0.3.54-full.nupkg`, `irori-0.3.54-macos-arm64.dmg`, and
+`irori-0.3.54-windows-x64-Setup.exe`, and
+`https://del-taiseiozaki.github.io/irori/` serves `v0.3.54-preview.1`.
+
+Updated the `v0.2.0` release notes to link to the published
+`v0.3.54-preview.1` desktop preview. Workspace pins updated via
+[dev-irori PR #112](https://github.com/DeL-TaiseiOzaki/dev-irori/pull/112)
+(`irori-cli` `746bf1f`) and
+[dev-irori PR #113](https://github.com/DeL-TaiseiOzaki/dev-irori/pull/113)
+(`irori` `9066cb2`).
+
+Remaining work: real-device installation and acceptance (Claude Desktop `.mcpb`,
+ChatGPT Desktop local plugin ZIP, GUI `PATH`/file-picker behavior, Windows 11 /
+macOS arm64 installers), real native-provider execution (requires separate
+authorization), Duet/Dots connected-computer delegation, and future remote
+MCP/relay transport or formal distribution channels (npm, vendor marketplaces,
+signed/notarized releases).
+
 ## 2026-12-16: local desktop package implementation
 
 `feat/desktop-integration-bundles` adds self-contained Claude MCPB and ChatGPT
