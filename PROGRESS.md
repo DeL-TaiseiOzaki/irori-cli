@@ -1,5 +1,49 @@
 # Progress
 
+## [2026-12-17-064603](.local/agents/checkpoints/2026-12-17-064603.md)
+
+## Personal-agent storage and Claude directory checkpoint
+
+The owner requested a checkpoint. Prioritize Duet/Dots and let personal agents
+use irori as one connection to separately managed second-brain vaults. The next
+distribution goal is discovery inside Claude's application directory.
+
+- CLI branch `feat/personal-agent-storage`: implementation `30ad797`, directory
+  research `1e7ed63`; [PR #8](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/8)
+  remains open. Source version 0.3.0 is unpublished.
+- Paired desktop `a16b5b3`, version 0.3.56, [PR #483](https://github.com/DeL-TaiseiOzaki/irori/pull/483)
+  remains open. File grants, scoped catalog/list/read/search/write, saved-only
+  reads and draft-preserving CAS writes are implemented. Search/write scope is
+  Knowledge; visible Schema/verified Contents text is readable. Jobs remain
+  optional. New grants default to metadata-only.
+- CLI build, 54 local tests, three actual-source compatibility cases and both
+  extracted desktop bundles passed. Desktop build, relevant Electron smoke
+  and the full two-worker suite passed (967 pass, five skips). The initial
+  eight-worker run had four Git/routine failures; tests/timeouts were unchanged.
+- Fresh CI at 2026-12-16 21:46 UTC: desktop run `49906156715` has verification,
+  all three UI groups, Linux and Windows packaging passed, but macOS packaging
+  was cancelled before any steps and the aggregate gate failed. Reason not
+  established. CLI run `49911474624` passed Linux/macOS but Windows failed one
+  existing stalled-mutation test: `tests/desktop.test.mjs:425`, POST count 0
+  versus expected 1 with a 50 ms shared info/submission deadline. Diagnose this
+  timing issue without weakening no-retry/acceptance coverage. Earlier CLI
+  implementation run `49906205249` passed all three OS checks.
+
+[Directory research](https://github.com/DeL-TaiseiOzaki/irori-cli/blob/feat/personal-agent-storage/docs/research/2026-12-17-claude-directory.md) is the current
+publication reference: new MCPB listings are no longer accepted; a Claude
+plugin bundle must come from public tracked GitHub source. There is no Claude
+plugin folder/runtime yet. All ten actual MCP tools lack per-tool titles.
+The current MCPB contains 1,145 files, unsuitable for a simple unchanged wrap.
+Local plugin MCP execution is Code/local Cowork, not ordinary cloud chat;
+cloud reachability needs a verified vendor route or remote MCP/OAuth/device
+transport. The portal, publisher organization/name, privacy/support materials
+and actual vendor installation remain unverified. No listing was submitted.
+
+Resume with the two CI gates, then design the auditable Claude plugin runtime,
+initial grant setup and target-surface acceptance. No new merge, release,
+provider execution, account change or external submission is authorized by
+this checkpoint. Do not commit workspace pins before the module changes merge.
+
 ## 2026-12-17: storage-first Personal-agent connection (0.3 source)
 
 The current feature branch adds direct access to the separate second brains
