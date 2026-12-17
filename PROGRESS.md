@@ -1,5 +1,47 @@
 # Progress
 
+## 2026-12-17 — Personal-agent storage merged. Next step is a local Claude trial
+
+A personal agent can use one irori connection to work across separately
+managed vaults. Keep the vault ID and path with each source. File access and
+native jobs are independent grants. Search and direct Markdown edits are
+limited to Knowledge. Updates require the saved hash and preserve divergent
+editor drafts.
+
+[CLI #8](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/8) merged as
+`6d44958` with the 0.3.0 source and ten MCP tools. There is no CLI 0.3.0
+release tag. [Desktop #483](https://github.com/DeL-TaiseiOzaki/irori/pull/483)
+merged as `bc65bb6`. [Desktop 0.3.56 preview 1](https://github.com/DeL-TaiseiOzaki/irori/releases/tag/v0.3.56-preview.1)
+is available. Both post-merge checks passed
+([CLI](https://github.com/DeL-TaiseiOzaki/irori-cli/actions/runs/49978284289),
+[desktop](https://github.com/DeL-TaiseiOzaki/irori/actions/runs/49978263234)).
+
+The CLI build, plugin reproduction check, 58 CLI and archive tests, three
+desktop-source compatibility tests and local Claude plugin validation passed.
+The extracted bundles used disposable test data. No real Claude session or
+native provider run has been verified.
+
+[CLI #10](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/10) added the
+`irori-tools` marketplace. Claude Code installed the plugin from GitHub in
+an isolated profile. The installed server passed read, search, write, draft
+protection and revocation checks with the desktop services and test vaults.
+The directory portal blocked `6d44958` for an unverified publisher with
+three blocking findings, six marked for refusal and seven warnings.
+
+1. Add `DeL-TaiseiOzaki/irori-cli` in local Cowork with irori running on the
+   same computer and a supported Node on PATH. Create `irori-claude` in
+   External tools with a disposable local Knowledge vault, file editing
+   enabled and native jobs off. List vaults, search and read a saved note,
+   save a new note and verify it in irori. Check draft conflicts and
+   revocation. Repeat in Claude Code. See the [setup guide](integrations/claude-plugin/README.md).
+2. Keep the public submission on hold. The owner can request Verified
+   organization status in the [developer portal](https://claude.ai/directory/manage).
+   If approved, revalidate `integrations/claude-plugin` and resolve remaining
+   findings before submission. See the [directory guide](docs/CLAUDE-DIRECTORY.md).
+3. Duet and Dots remain the priority for personal agents. Verify a supported
+   route to the user's computer before promising cloud or mobile access.
+   The local plugin alone does not provide that route.
+
 ## 2026-12-17: Claude source plugin implemented; directory acceptance remains
 
 This resumes and supersedes the implementation status in the checkpoint below.
