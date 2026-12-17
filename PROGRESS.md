@@ -21,17 +21,23 @@ desktop-source compatibility tests and local Claude plugin validation passed.
 The extracted bundles used disposable test data. No real Claude session or
 native provider run has been verified.
 
-1. Test `irori-claude-0.3.0.zip` in local Cowork with irori running on the
+[CLI #10](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/10) added the
+`irori-tools` marketplace. Claude Code installed the plugin from GitHub in
+an isolated profile. The installed server passed read, search, write, draft
+protection and revocation checks with the desktop services and test vaults.
+The directory portal blocked `6d44958` for an unverified publisher with
+three blocking findings, six marked for refusal and seven warnings.
+
+1. Add `DeL-TaiseiOzaki/irori-cli` in local Cowork with irori running on the
    same computer and a supported Node on PATH. Create `irori-claude` in
    External tools with a disposable local Knowledge vault, file editing
    enabled and native jobs off. List vaults, search and read a saved note,
    save a new note and verify it in irori. Check draft conflicts and
    revocation. Repeat in Claude Code. See the [setup guide](integrations/claude-plugin/README.md).
-2. Confirm publisher, contact and public privacy details. Validate the
-   `integrations/claude-plugin` folder on `main` as a Plugin bundle in the
-   [developer portal](https://claude.ai/directory/manage). The owner still
-   needs to review data handling and terms, submit, and publish after review.
-   No directory listing has been submitted. See the [directory guide](docs/CLAUDE-DIRECTORY.md).
+2. Keep the public submission on hold. The owner can request Verified
+   organization status in the [developer portal](https://claude.ai/directory/manage).
+   If approved, revalidate `integrations/claude-plugin` and resolve remaining
+   findings before submission. See the [directory guide](docs/CLAUDE-DIRECTORY.md).
 3. Duet and Dots remain the priority for personal agents. Verify a supported
    route to the user's computer before promising cloud or mobile access.
    The local plugin alone does not provide that route.
