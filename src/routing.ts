@@ -36,7 +36,15 @@ export function useIncur(argv: string[]): boolean {
       continue;
     }
     if (arg.startsWith('-')) continue;
-    return ['info', 'jobs', 'mcp', 'skills', 'completions'].includes(arg);
+    return [
+      'info',
+      'vaults',
+      'files',
+      'jobs',
+      'mcp',
+      'skills',
+      'completions',
+    ].includes(arg);
   }
   return discovery;
 }

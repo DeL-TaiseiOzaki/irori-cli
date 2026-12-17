@@ -18,6 +18,10 @@ import { fileURLToPath } from 'node:url';
 import { packExtension, v0_3 } from '@anthropic-ai/mcpb';
 import { Validator } from '@cfworker/json-schema';
 import { unzipSync, zipSync } from 'fflate';
+import {
+  buildClaudePlugin,
+  claudePluginDirectory,
+} from './build-claude-plugin.mjs';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
 const assets = path.join(repository, 'integrations');
@@ -161,7 +165,7 @@ async function installProduction(runtime, output, offline) {
   });
 }
 
-async function addFiles(files, directory, prefix) {
+async function addFiles(files, directory, prefix, normalizeText = false) {
   const visit = async (relative = '') => {
     const entries = await readdir(path.join(directory, relative), {
       withFileTypes: true,
@@ -169,11 +173,16 @@ async function addFiles(files, directory, prefix) {
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
       const file = path.join(relative, entry.name);
       if (entry.isDirectory()) await visit(file);
-      else if (entry.isFile())
-        files[`${prefix}/${file.split(path.sep).join('/')}`] = await readFile(
-          path.join(directory, file),
-        );
-      else throw Error(`Cannot package a non-regular file: ${file}`);
+      else if (entry.isFile()) {
+        const name = [prefix, file.split(path.sep).join('/')]
+          .filter(Boolean)
+          .join('/');
+        const bytes = await readFile(path.join(directory, file));
+        files[name] =
+          normalizeText && !name.endsWith('.png')
+            ? Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'))
+            : bytes;
+      } else throw Error(`Cannot package a non-regular file: ${file}`);
     }
   };
   await visit();
@@ -205,10 +214,14 @@ export async function buildIntegrations({
   if (claude.compatibility.runtimes.node !== pkg.engines.node)
     throw Error('The MCPB Node range must match the CLI.');
   await validateManifests(claude, plugin, mcp);
+  // The directory installs tracked source, so packaging must never repair a
+  // missing or stale runtime implicitly.
+  await buildClaudePlugin({ check: true });
   const output = await outputDirectory(out);
   const names = [
     `irori-jobs-${pkg.version}.mcpb`,
     `irori-chatgpt-${pkg.version}.zip`,
+    `irori-claude-${pkg.version}.zip`,
   ];
   // Reserve exact filenames atomically; another build or an existing artifact is preserved.
   const reserved = [];
@@ -281,6 +294,15 @@ export async function buildIntegrations({
     await writeFile(
       reserved[1],
       zipSync(files, { level: 9, mtime: new Date('2020-01-01T00:00:00Z') }),
+    );
+    const claudePlugin = {};
+    await addFiles(claudePlugin, claudePluginDirectory, '', true);
+    await writeFile(
+      reserved[2],
+      zipSync(claudePlugin, {
+        level: 9,
+        mtime: new Date('2020-01-01T00:00:00Z'),
+      }),
     );
     const result = [];
     for (const file of reserved) {

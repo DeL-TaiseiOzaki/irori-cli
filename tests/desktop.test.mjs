@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fixture, cli } from './helpers.mjs';
 import { mcp } from './mcp.mjs';
+import { startJob } from '../dist/desktop.js';
 
 const desktopToken = 'c'.repeat(64);
 const connectionId = 'grant-desktop';
@@ -369,12 +370,10 @@ test('desktop credentials never leave their bare loopback endpoint', async (t) =
   assert.equal(fixture.requests.length, 0);
 });
 
-test('invalid/redirected replies and stalled mutations fail without retrying or leaking a token', async (t) => {
+test('invalid and redirected replies fail without leaking a token', async (t) => {
   let mode = 'malformed';
-  const fixture = await desktop(t, ({ route }, response) => {
-    if (route === '/v1/info' && mode === 'stall')
-      response.end(JSON.stringify({ version: 1, info }));
-    else if (mode === 'malformed') response.end('{');
+  const fixture = await desktop(t, (_, response) => {
+    if (mode === 'malformed') response.end('{');
     else if (mode === 'redirect')
       response
         .writeHead(302, { location: `http://example.com/${desktopToken}` })
@@ -386,10 +385,6 @@ test('invalid/redirected replies and stalled mutations fail without retrying or 
           job: job('succeeded', { result: `Never show ${desktopToken}` }),
         }),
       );
-    else {
-      response.writeHead(202);
-      response.flushHeaders();
-    }
   });
   const bad = await cli(['info', '--json'], { env: fixture.env });
   assert.equal(bad.code, 4);
@@ -406,27 +401,107 @@ test('invalid/redirected replies and stalled mutations fail without retrying or 
   });
   assert.equal(token.code, 0);
   assert.doesNotMatch(token.stdout + token.stderr, new RegExp(desktopToken));
-  mode = 'stall';
-  const stalled = await cli(
-    [
-      'jobs',
-      'start',
+});
+
+test(
+  'a stalled metadata preflight expires without submitting a mutation',
+  { timeout: 5000 },
+  async (t) => {
+    let received;
+    const requested = new Promise((resolve) => {
+      received = resolve;
+    });
+    const fixture = await desktop(t, ({ method, route }, response) => {
+      assert.equal(method, 'GET');
+      assert.equal(route, '/v1/info');
+      response.writeHead(200);
+      response.flushHeaders();
+      received();
+    });
+    // Native I/O may take longer than this budget on a loaded Windows runner.
+    // Advance the deadline only after observing the intended transport phase.
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 0 });
+    const started = startJob(
+      { connection: 'default', connectionFile: fixture.file, timeout: 0.05 },
       vaultId,
       'Task',
-      '--request-key',
       'intent',
-      '--timeout',
-      '0.05',
-      '--json',
-    ],
-    { env: fixture.env },
-  );
-  assert.equal(stalled.code, 3);
-  assert.equal(
-    fixture.requests.filter((entry) => entry.method === 'POST').length,
-    1,
-  );
-});
+    );
+    const expired = assert.rejects(started, (error) => {
+      assert.equal(error.code, 'CONNECTION');
+      assert.match(error.message, /Timed out/);
+      assert.doesNotMatch(error.message, new RegExp(desktopToken));
+      return true;
+    });
+    await requested;
+    t.mock.timers.tick(50);
+    await expired;
+    assert.equal(fixture.requests.length, 1);
+    assert.equal(
+      fixture.requests.filter((entry) => entry.method === 'POST').length,
+      0,
+    );
+  },
+);
+
+test(
+  'an accepted mutation with an incomplete reply expires within the shared deadline without retrying',
+  { timeout: 5000 },
+  async (t) => {
+    let received;
+    const accepted = new Promise((resolve) => {
+      received = resolve;
+    });
+    const fixture = await desktop(t, ({ method, route, body }, response) => {
+      if (route === '/v1/info') {
+        assert.equal(method, 'GET');
+        t.mock.timers.tick(25);
+        response.end(JSON.stringify({ version: 1, info }));
+        return;
+      }
+      assert.equal(method, 'POST');
+      assert.equal(route, '/v1/jobs');
+      assert.deepEqual(body, {
+        scopeId: vaultId,
+        task: 'Task',
+        requestKey: 'intent',
+      });
+      response.writeHead(202);
+      response.flushHeaders();
+      received();
+    });
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 0 });
+    const started = startJob(
+      { connection: 'default', connectionFile: fixture.file, timeout: 0.05 },
+      vaultId,
+      'Task',
+      'intent',
+    );
+    let settled = false;
+    const expired = assert.rejects(started, (error) => {
+      settled = true;
+      assert.equal(error.code, 'CONNECTION');
+      assert.match(error.message, /Timed out/);
+      assert.doesNotMatch(error.message, new RegExp(desktopToken));
+      return true;
+    });
+    await accepted;
+    // Metadata consumed half the total budget: POST gets only the remaining half.
+    t.mock.timers.tick(24);
+    await Promise.resolve();
+    assert.equal(settled, false);
+    t.mock.timers.tick(1);
+    await expired;
+    assert.equal(
+      fixture.requests.filter((entry) => entry.route === '/v1/info').length,
+      1,
+    );
+    assert.equal(
+      fixture.requests.filter((entry) => entry.method === 'POST').length,
+      1,
+    );
+  },
+);
 
 test('incur stdio MCP exposes only typed desktop tools and calls the configured connection', async (t) => {
   const fixture = await desktop(t, ({ route }, response) =>
@@ -446,11 +521,16 @@ test('incur stdio MCP exposes only typed desktop tools and calls the configured 
   const list = await session.request('tools/list', {});
   const tools = list.result.tools;
   assert.deepEqual(tools.map((tool) => tool.name).sort(), [
+    'irori_files_list',
+    'irori_files_read',
+    'irori_files_search',
+    'irori_files_write',
     'irori_info',
     'irori_jobs_cancel',
     'irori_jobs_get',
     'irori_jobs_start',
     'irori_jobs_wait',
+    'irori_vaults_list',
   ]);
   assert.equal(
     tools.find((tool) => tool.name === 'irori_info').annotations.readOnlyHint,

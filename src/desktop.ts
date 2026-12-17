@@ -16,9 +16,11 @@ export const externalInfo = z.object({
     agent: text,
     access: z.enum(['default', 'full-access']),
     allowJobs: z.boolean(),
+    fileAccess: z.enum(['none', 'read', 'read-write']).optional(),
   }),
   workspace: z.object({ id: text, name: text }),
   vaults: z.array(z.object({ scopeId: text, name: text })),
+  capabilities: z.array(text).optional(),
 });
 export const jobStates = [
   'accepted',
@@ -127,12 +129,13 @@ async function load(options: DesktopOptions): Promise<Descriptor> {
 }
 
 /** No redirect, proxy or retry: accepted mutations must be resolved by their request key. */
-async function request<T>(
+export async function request<T>(
   options: DesktopOptions,
   method: 'GET' | 'POST',
   route: string,
   schema: z.ZodType<T>,
   input?: unknown,
+  preserveErrorCode = false,
 ): Promise<T> {
   if (options.signal?.aborted)
     throw new CliError(
@@ -215,6 +218,11 @@ async function request<T>(
                   ? 'CONNECTION'
                   : 'COMMAND',
                 message,
+                preserveErrorCode &&
+                  failure.success &&
+                  /^[A-Z][A-Z0-9_]{0,63}$/.test(failure.data.error.code)
+                  ? failure.data.error.code
+                  : undefined,
               ),
             );
           } else finish(undefined, data);

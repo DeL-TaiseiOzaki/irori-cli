@@ -1,5 +1,131 @@
 # Progress
 
+## 2026-12-17: Claude source plugin implemented; directory acceptance remains
+
+This resumes and supersedes the implementation status in the checkpoint below.
+CLI 0.3.0 remains unpublished on `feat/personal-agent-storage`;
+[PR #8](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/8) remains open. The
+paired desktop [PR #483](https://github.com/DeL-TaiseiOzaki/irori/pull/483) also
+remains open. Its run `49906156715` is now fully green, including macOS
+packaging after retry and the aggregate Desktop CI gate.
+
+The tracked `integrations/claude-plugin/` folder now contains the Claude
+manifest, local MCP entry, `/irori:vaults` skill, setup/privacy text, MIT
+license, existing irori icon and generated JavaScript runtime. It binds to
+the explicitly created `irori-claude` grant, with file access and native jobs
+selected independently. All ten MCP tools now have titles. The integration
+builder preserves the MCPB/ChatGPT packages and adds `irori-claude-0.3.0.zip`
+for testing; directory distribution reads the tracked GitHub folder instead.
+See [the directory guide](docs/CLAUDE-DIRECTORY.md).
+
+Verification in this resumed session:
+
+- CLI build and reproducible plugin check passed. The full CLI/artifact suite
+  passed 58/58 with no skips on the final rerun, including all three extracted
+  clients; actual-irori compatibility passed 3/3 with disposable fixtures and
+  no provider execution.
+- Claude 2.1.348's local plugin validator passed with no warnings. Its advice
+  about a marketplace install line remains inapplicable until a real route
+  exists; no install URL has been invented.
+- A CRLF checkout fixture with 465 converted text files passed the plugin
+  reproducibility check. Input hashes use canonical UTF-8/LF text. The plugin
+  folder has 448 files, about 4.21 MB including the existing 1.7 MB brand PNG;
+  the largest code file is about 230 KiB.
+- The prior Windows deadline test now deterministically separates a stalled
+  metadata preflight (zero accepted POSTs) from an accepted mutation with an
+  incomplete reply (exactly one POST). It retains the 50 ms shared deadline,
+  exact no-retry counts, cancellation and token-redaction assertions. CLI CI
+  checks the generated plugin and suites on Linux, macOS and Windows.
+- Disposable build probes confirmed that source drift fails check mode without
+  repairing files, and symlinked build directories are refused before writing.
+
+This is local source/package validation, not a directory listing or actual
+Claude Code/Cowork installation. Public privacy-policy/contact verification,
+portal review and real-client acceptance remain open. The local MCP route
+does not establish ordinary cloud-chat or Duet/Dots reachability. No native
+provider, mobile/cloud delegation, merge, release or external submission was
+performed.
+
+## [2026-12-17-064603](.local/agents/checkpoints/2026-12-17-064603.md)
+
+## Personal-agent storage and Claude directory checkpoint
+
+The owner requested a checkpoint. Prioritize Duet/Dots and let personal agents
+use irori as one connection to separately managed second-brain vaults. The next
+distribution goal is discovery inside Claude's application directory.
+
+- CLI branch `feat/personal-agent-storage`: implementation `30ad797`, directory
+  research `1e7ed63`; [PR #8](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/8)
+  remains open. Source version 0.3.0 is unpublished.
+- Paired desktop `a16b5b3`, version 0.3.56, [PR #483](https://github.com/DeL-TaiseiOzaki/irori/pull/483)
+  remains open. File grants, scoped catalog/list/read/search/write, saved-only
+  reads and draft-preserving CAS writes are implemented. Search/write scope is
+  Knowledge; visible Schema/verified Contents text is readable. Jobs remain
+  optional. New grants default to metadata-only.
+- CLI build, 54 local tests, three actual-source compatibility cases and both
+  extracted desktop bundles passed. Desktop build, relevant Electron smoke
+  and the full two-worker suite passed (967 pass, five skips). The initial
+  eight-worker run had four Git/routine failures; tests/timeouts were unchanged.
+- Fresh CI at 2026-12-16 21:46 UTC: desktop run `49906156715` has verification,
+  all three UI groups, Linux and Windows packaging passed, but macOS packaging
+  was cancelled before any steps and the aggregate gate failed. Reason not
+  established. CLI run `49911474624` passed Linux/macOS but Windows failed one
+  existing stalled-mutation test: `tests/desktop.test.mjs:425`, POST count 0
+  versus expected 1 with a 50 ms shared info/submission deadline. Diagnose this
+  timing issue without weakening no-retry/acceptance coverage. Earlier CLI
+  implementation run `49906205249` passed all three OS checks.
+
+[Directory research](https://github.com/DeL-TaiseiOzaki/irori-cli/blob/feat/personal-agent-storage/docs/research/2026-12-17-claude-directory.md) is the current
+publication reference: new MCPB listings are no longer accepted; a Claude
+plugin bundle must come from public tracked GitHub source. There is no Claude
+plugin folder/runtime yet. All ten actual MCP tools lack per-tool titles.
+The current MCPB contains 1,145 files, unsuitable for a simple unchanged wrap.
+Local plugin MCP execution is Code/local Cowork, not ordinary cloud chat;
+cloud reachability needs a verified vendor route or remote MCP/OAuth/device
+transport. The portal, publisher organization/name, privacy/support materials
+and actual vendor installation remain unverified. No listing was submitted.
+
+Resume with the two CI gates, then design the auditable Claude plugin runtime,
+initial grant setup and target-surface acceptance. No new merge, release,
+provider execution, account change or external submission is authorized by
+this checkpoint. Do not commit workspace pins before the module changes merge.
+
+## 2026-12-17: storage-first Personal-agent connection (0.3 source)
+
+The current feature branch adds direct access to the separate second brains
+managed by irori, paired with desktop 0.3.56. CLI 0.3.0 and that desktop change
+are not yet published; the published 0.2.0 assets below remain metadata/job
+clients.
+
+`vaults list` discovers the granted local vaults and relative layer roots.
+`files list/read/search/write` browse saved visible files, search Knowledge and
+create/update Knowledge Markdown with version checks. File permission is
+independent of native jobs and defaults to none, including for older grants.
+Writes preserve divergent editor drafts, and read replies never return draft
+text. The original job lifecycle and legacy run bridge remain available.
+
+The same operations are exposed as ten typed MCP tools. Shared instructions
+and the packaged skill guide Personal agents through choosing a vault,
+retaining source IDs/paths/hashes, saving an authorized conclusion and using a
+native job when the vault's agent should perform the work. Search is
+Knowledge-only; containers without Knowledge can still be browsed/read.
+
+Build, all 54 CLI/artifact tests and all three actual-irori compatibility
+cases passed. Disposable coverage includes CLI/MCP storage operations against
+the actual desktop file service, conflict/draft/grant/restart/revocation
+behavior, and extracted desktop bundles calling vault discovery, read and
+compare-and-save. Native execution in these tests uses protocol stand-ins.
+Real vendor installation, native-provider execution and Duet/Dots delegation
+remain unverified and require their separate acceptance. There is no new
+remote relay, public endpoint, mobile installation or offline queue.
+
+[Claude directory research](docs/research/2026-12-17-claude-directory.md)
+records the current publication path: new MCPB listings are no longer
+accepted, so searchable distribution needs a Claude plugin bundle. Runtime
+source packaging, setup on each surface, per-tool titles and real-client
+acceptance remain work before submission. No developer-portal submission has
+been made.
+
 ## 2026-12-16: irori-cli 0.2.0 and irori 0.3.54 previews published
 
 [CLI PR #5](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/5) and

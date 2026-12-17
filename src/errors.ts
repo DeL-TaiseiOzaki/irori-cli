@@ -5,6 +5,7 @@ export class CliError extends Error {
   constructor(
     public readonly code: ErrorCode,
     message: string,
+    public readonly serverCode?: string,
   ) {
     super(message);
     this.name = 'CliError';

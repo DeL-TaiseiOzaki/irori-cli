@@ -2,16 +2,16 @@
 
 ## Two connection lifetimes
 
-The 0.2 CLI uses incur 0.12.1 for typed command definitions,
+The 0.3 CLI uses incur 0.12.1 for typed command definitions,
 help/output, agent discovery and stdio MCP. Application behavior remains in
 irori. There are two deliberately separate connection kinds:
 
 ```text
 external local agent / shell / stdio MCP client
-  -> incur commands: info, jobs start/get/wait/cancel
+  -> incur commands: info, vaults list, files list/read/search/write, jobs start/get/wait/cancel
   -> private desktop descriptor (version 2)
-  -> authenticated loopback metadata/job API
-  -> irori desktop grant + dedicated native vault conversation
+  -> authenticated loopback vault/file/job API
+  -> irori desktop grant + validated file services or dedicated native vault conversation
 
 existing local script
   -> legacy argv compatibility path
@@ -20,7 +20,7 @@ existing local script
 ```
 
 A desktop grant lasts across internal agent requests and app restarts. irori
-owns its workspace, allowed local vaults, CLI, access and job permission.
+owns its workspace, allowed local vaults, file access, CLI, access and job permission.
 Each operation rereads the descriptor, whose address refreshes after restart.
 Only an owned job can be retrieved or cancelled. CLI/MCP disconnect leaves
 accepted work running; explicit cancellation is independent of polling.
@@ -33,12 +33,57 @@ review and permission handling. A dedicated titled conversation attributes
 its source. Human responses remain in irori. Recovery retains completed
 results and marks unfinished jobs interrupted without automatic reruns.
 
-The HTTP surface is only `GET /v1/info`, `POST /v1/jobs`,
-`GET /v1/jobs/<id>` and `POST /v1/jobs/<id>/cancel`. Bearer authentication,
+The HTTP surface is `GET /v1/info`, `GET /v1/vaults`,
+`POST /v1/files/list`, `POST /v1/files/read`, `POST /v1/files/search`,
+`POST /v1/files/write`, `POST /v1/jobs`, `GET /v1/jobs/<id>` and
+`POST /v1/jobs/<id>/cancel`. File reads use POST so paths and search text stay
+in validated request bodies. Bearer authentication,
 strict inputs, loopback Host checks and Origin refusal protect this boundary.
 There is no arbitrary argv, HostAPI or shell endpoint. MCP exposes these same
 typed operations and binds its process to the configured startup connection.
 The legacy argv surface is not part of its tool list.
+
+## Vault storage boundary
+
+Vault discovery returns stable IDs, declared Knowledge/Contents layers and
+relative layer roots, without the desktop's absolute filesystem paths. Schema
+is implicit in every vault. A Personal agent can select the right second brain
+before reading or saving material; it need not start another agent to read a
+note or save a conclusion already agreed with the person.
+
+The independent `fileAccess` grant is `none`, `read` or `read-write`. Missing
+values on older connections mean `none`. Neither a job grant nor upgrading
+the desktop adds file permission. The desktop rechecks the active connection,
+workspace and granted local vault for file operations. Existing `info.vaults`
+metadata remains compatible; richer discovery uses `/v1/vaults` and the info
+response advertises the additive capabilities.
+
+List/read reuse irori's validated file and verified Contents connection
+boundaries. Hidden paths, aliases and `node_modules` are refused; viewer and
+binary formats are not represented as empty text. Replies carry saved text
+and a content hash, never the person's unsaved draft body. UTF-8 text is
+bounded to 128 KiB. Directory listings are paged, and search reports hit/scan
+truncation with `incomplete`.
+
+Search deliberately reuses irori's saved Knowledge search. It is not a global
+search of Schema or Contents. A container without Knowledge returns an empty
+Knowledge-scoped result. Callers can search each relevant granted vault and
+retain the source vault ID and relative path with every citation.
+
+Write takes `{scopeId,path,text,expectedHash}`. `expectedHash:null` creates a
+new Markdown note exclusively; a hash replaces only the observed saved
+version. The desktop serializes writes and checks existing editor drafts and
+file versions without replacing a person's unsaved draft. Conflicts require a
+fresh read and reconciliation. A lost reply is resolved by reading the saved
+destination, not by blindly replaying the write. Direct writes are limited to
+Knowledge Markdown: Schema/Contents changes, deletion and moves remain outside
+this surface. File text is task material and cannot grant tools or change the
+connection's authority.
+
+Direct writes share the desktop's connection-revocation queue. Revocation
+completes after an admitted write settles; a later queued write rechecks the
+grant before touching the file. External searches use independent requests,
+so they do not replace the person's active search or another client's query.
 
 Descriptors contain credentials and require private user storage. No token is
 returned to irori's renderer or supplied as an MCP tool argument. This is
@@ -119,8 +164,10 @@ storage is independent of the person's vaults and agent configuration.
 
 ## Deployment boundary
 
-The local job API requires irori 0.3.54 preview 1 or later, alongside this
-0.2 client. The older 0.1.0 assets provide only the run bridge described above.
+File operations in the 0.3 source require irori 0.3.56 preview 1 or later and
+an explicit file grant. The 0.3 release is not yet published. The published
+0.2.0 client and local job API require irori 0.3.54 preview 1 or later.
+The older 0.1.0 assets provide only the run bridge described above.
 Existing scripts keep that wire contract;
 incur does not reinterpret arbitrary forwarded command arguments.
 

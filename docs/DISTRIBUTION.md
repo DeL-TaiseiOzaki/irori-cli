@@ -2,10 +2,17 @@
 
 irori-cli is distributed as a compiled npm tarball attached to a GitHub
 Release in this repository. The package requires Node.js. Version 0.1 has no
-runtime dependencies; the 0.2 package depends on pinned incur,
+runtime dependencies; the 0.2 and 0.3 packages depend on pinned incur,
 which npm resolves during installation. Installing a release tarball does not
 require an npm registry account.
 There is no automatic release or registry publication workflow.
+
+Claude's searchable directory is a separate distribution target. The source
+plugin is `integrations/claude-plugin/`; new MCPB desktop-extension listings
+are no longer accepted. A testing/release ZIP of the plugin is also built,
+but the directory follows the public GitHub folder and tracked branch/tag.
+No listing has been submitted. See [the directory guide](CLAUDE-DIRECTORY.md)
+and [publication requirements](research/2026-12-17-claude-directory.md).
 
 ## Prepare a release
 
@@ -24,13 +31,17 @@ There is no automatic release or registry publication workflow.
    <fixture> --omit=dev <tarball>`. Run the installed executable's `--version`
    and `--help` commands. Inspect the archive to ensure it includes `dist/`
    and excludes credentials, connection files, fixtures and dependencies.
-5. Build the local desktop artifacts from the same exact source with
+5. Regenerate the committed Claude plugin server with
+   `npm run build:claude-plugin` and check it with `npm run check:claude-plugin`.
+   Include any reviewed runtime change in the release source before tagging;
+   the directory source must be runnable without ignored build files.
+   Build all three integration artifacts from that same exact source with
    `npm run build:integrations -- --out <task-work-folder>/desktop`. See
    [DESKTOP-PACKAGES](DESKTOP-PACKAGES.md) for requirements and real-device gates.
-   Inspect/verify the generated MCPB and ChatGPT ZIP; do not include staging,
+   Inspect/verify the generated MCPB, ChatGPT ZIP and Claude plugin ZIP; exclude staging,
    cache, descriptors or credentials in a release.
-6. Create `SHA256SUMS` beside the assets with the tarball, MCPB and ZIP hashes
-   and filenames. Attach all three artifacts and that checksum file.
+6. Create `SHA256SUMS` beside the assets with the tarball, MCPB and both ZIP
+   hashes and filenames. Attach all four artifacts and that checksum file.
    Prepare release notes stating what works, required desktop compatibility and connection scope,
    the exact source commit, verification performed and the install command.
 
@@ -44,7 +55,7 @@ Create `v<version>` at the exact verified commit, attach the tarball, local
 desktop artifacts and `SHA256SUMS`, then publish the release. For example, from this repository:
 
 ```sh
-gh release create v<version> <tarball> <mcpb> <plugin-zip> <SHA256SUMS> \
+gh release create v<version> <tarball> <mcpb> <chatgpt-zip> <claude-plugin-zip> <SHA256SUMS> \
   --target <full-commit-sha> --title 'irori-cli <version>' \
   --notes-file <release-notes-file>
 ```
@@ -54,11 +65,14 @@ checksum against the locally tested tarball, and install the downloaded
 tarball. Confirm the installed version and help again. Confirm the release
 tag resolves to the verified source commit and that `main` checks passed.
 
-The install command for 0.2.0 is:
+The published install command for 0.2.0 (metadata and native jobs only) is:
 
 ```sh
 npm install --global https://github.com/DeL-TaiseiOzaki/irori-cli/releases/download/v0.2.0/irori-cli-0.2.0.tgz
 ```
+
+The 0.3 source adds file tools paired with irori 0.3.56 or later. Do not replace
+this install URL with a 0.3 URL until that release and its assets exist.
 
 When the workspace pin needs updating after a merge, do it in dev-irori's own
 pull request with `git submodule update --remote irori-cli`. Package releases

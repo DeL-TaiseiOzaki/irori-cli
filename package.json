@@ -1,7 +1,7 @@
 {
   "name": "irori-cli",
-  "version": "0.2.0",
-  "description": "Operate irori desktop jobs from external agents and scripts",
+  "version": "0.3.0",
+  "description": "Read and save irori vault files or delegate native jobs from external agents and scripts",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -24,12 +24,15 @@
     "build:integrations": "node scripts/package-integrations.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:irori": "node scripts/test-irori.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "build:claude-plugin": "node scripts/build-claude-plugin.mjs",
+    "check:claude-plugin": "node scripts/build-claude-plugin.mjs --check"
   },
   "devDependencies": {
     "@anthropic-ai/mcpb": "2.1.2",
     "@cfworker/json-schema": "4.1.8",
     "@types/node": "24.13.4",
+    "esbuild": "0.28.2",
     "fflate": "0.8.2",
     "typescript": "7.0.2"
   },

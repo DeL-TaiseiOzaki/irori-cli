@@ -1,0 +1,2 @@
+# Generated dependencies preserve significant trailing spaces in string literals.
+integrations/claude-plugin/server/runtime/** linguist-generated=true whitespace=-blank-at-eol

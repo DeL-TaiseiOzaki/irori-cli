@@ -1,0 +1,19 @@
+{
+  "name": "irori",
+  "displayName": "irori Vaults",
+  "version": "0.3.0",
+  "description": "Find and read material across granted irori vaults, save Knowledge notes, or request work from a vault agent.",
+  "author": {
+    "name": "DeL-TaiseiOzaki",
+    "url": "https://github.com/DeL-TaiseiOzaki"
+  },
+  "homepage": "https://github.com/DeL-TaiseiOzaki/irori-cli",
+  "repository": "https://github.com/DeL-TaiseiOzaki/irori-cli",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": ["127.0.0.1"]
+  },
+  "supportUrl": "https://github.com/DeL-TaiseiOzaki/irori-cli/issues",
+  "keywords": ["irori", "vaults", "knowledge", "notes", "local-storage"]
+}
