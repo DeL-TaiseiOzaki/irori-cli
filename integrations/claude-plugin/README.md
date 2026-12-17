@@ -5,10 +5,23 @@ Discover their layers, read saved material, search Knowledge and save an
 agreed Markdown note with a version check. Native vault-agent work is an
 independent option. irori keeps each vault's identity and storage boundary.
 
-**Publication status:** this source plugin is prepared for local verification.
-It has not been submitted to or listed in Claude's directory. A plugin's
-skills can appear on several Claude surfaces; its local tools require a
-supported local execution environment.
+## Install from the irori marketplace
+
+In Claude, open **Customize → Plugins → Add → Add marketplace**. Select
+**Add from a repository**, enter `DeL-TaiseiOzaki/irori-cli` and choose
+`irori` in **irori-tools**. Use a Cowork session running on the same computer
+as irori, or use Claude Code. Ordinary chat can load the skill but does not
+start the local vault tools.
+
+In Claude Code you can also install from the repository in one step:
+
+```text
+/plugin install irori --marketplace DeL-TaiseiOzaki/irori-cli
+```
+
+The marketplace is a source you add yourself. This plugin is not listed in
+Anthropic's default directory. Your organization's settings may restrict
+marketplaces or local servers. See [Use plugins in Claude](https://support.claude.com/en/articles/13837440-use-plugins-in-claude).
 
 ## Requirements and setup
 

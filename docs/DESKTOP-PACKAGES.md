@@ -1,6 +1,6 @@
 # Local integration packages
 
-The 0.3 source provides a Claude directory plugin, a Claude Desktop MCPB and a
+The 0.3 source provides a local Claude plugin, a Claude Desktop MCPB and a
 ChatGPT plugin ZIP. They expose the same ten typed tools for vault discovery,
 saved files and optional native-agent jobs. Their JavaScript runtime comes
 from the locked source; they carry no Node executable, connection descriptor,
@@ -12,12 +12,10 @@ do not establish mobile access or replace a vendor's connected-computer setup.
 The 0.3 packages are not yet published. Published 0.2.0 packages contain five
 metadata/job tools and require irori 0.3.54 preview 1 or later.
 
-The Claude plugin folder is the source package for searchable distribution.
-It has not been submitted or listed. Anthropic's directory no longer accepts
-new MCPB desktop-extension listings; the MCPB remains a manual local-extension
-entry point. See [the Claude directory guide](CLAUDE-DIRECTORY.md) and
-[the publication research](research/2026-12-17-claude-directory.md) for the
-separate source, execution and approval requirements.
+The [irori-tools marketplace](CLAUDE-DIRECTORY.md) lets users add this
+repository in Claude and select the plugin. The default directory currently
+blocks the local plugin for an unverified publisher. The MCPB remains a
+manual local-extension entry point.
 
 ## Build the artifacts
 
@@ -33,9 +31,9 @@ npm run build:integrations -- --out /absolute/path/to/task-work/bundles
 `build:claude-plugin` regenerates the committed runtime in
 `integrations/claude-plugin/server/runtime/` from the exact source and lockfile.
 `check:claude-plugin` regenerates it in memory, compares the committed files
-and checks the directory size limits. The source folder is complete for the
-directory's GitHub checkout; it does not depend on ignored `dist/` or an
-installation of `node_modules` at the user's startup.
+and checks that the marketplace points to the tested plugin folder. It also
+checks file sizes. It cannot establish publisher eligibility. The source
+folder runs without the checkout's ignored `dist/` or `node_modules/`.
 Generated `server/runtime/BUILD.json` source hashes use canonical UTF-8/LF
 normalization, so different Git checkout line endings do not change them.
 
@@ -62,9 +60,9 @@ Build these from the exact release source when distributing them. Do not put
 connection files into any artifact. Packaging is independent of installing
 into a person's desktop client: the builder does not change client settings.
 
-## Claude directory plugin
+## Claude marketplace plugin
 
-The directory's source is `integrations/claude-plugin/`, including its
+The marketplace entry points to `integrations/claude-plugin/`, including its
 `.claude-plugin/plugin.json`, `.mcp.json`, skill, documentation, license and
 generated JavaScript runtime. The ZIP contains that same plugin folder for
 pre-publication testing; publishing a release ZIP does not create a directory

@@ -7,12 +7,16 @@ which npm resolves during installation. Installing a release tarball does not
 require an npm registry account.
 There is no automatic release or registry publication workflow.
 
-Claude's searchable directory is a separate distribution target. The source
-plugin is `integrations/claude-plugin/`; new MCPB desktop-extension listings
-are no longer accepted. A testing/release ZIP of the plugin is also built,
-but the directory follows the public GitHub folder and tracked branch/tag.
-No listing has been submitted. See [the directory guide](CLAUDE-DIRECTORY.md)
-and [publication requirements](research/2026-12-17-claude-directory.md).
+Claude users can add this repository as the **irori-tools** marketplace.
+Its catalog at `.claude-plugin/marketplace.json` points to
+`integrations/claude-plugin/`. The plugin version comes from that folder's
+manifest. A marketplace update can reach users independently of a CLI release,
+so raise the plugin version when releasing an update.
+
+The default directory blocked this local plugin at validation for an
+unverified publisher. A ZIP, an MCPB or a marketplace catalog does not
+change that decision. Check [directory eligibility](CLAUDE-DIRECTORY.md)
+before planning a submission.
 
 ## Prepare a release
 
