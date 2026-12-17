@@ -1,5 +1,57 @@
 # Progress
 
+## [2026-12-17-164515](.local/agents/checkpoints/2026-12-17-164515.md)
+
+## Cloud-session guidance merged; local and phone trials remain
+
+The owner asked to resume irori-cli work from a cloud Claude Code session,
+then to merge PR #11 and its workspace pin, then to checkpoint. The local
+Claude trial still needs the computer that runs irori. Remote Control offered
+this session no usable folder on that computer, so no step ran there.
+
+- [CLI #11](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/11) merged as
+  `57804e1`. Its tree matches the tested head `c9698a3`. The entry below
+  describes the change: cloud-session guidance in the `vaults` skill, errors
+  that name "this computer", a regenerated plugin runtime and the Remote
+  Control route in the docs.
+- Post-merge CI [run 50088861918](https://github.com/DeL-TaiseiOzaki/irori-cli/actions/runs/50088861918)
+  passed on Linux and Windows. No hosted macOS runner picked up the first
+  attempt, so no steps ran. The single rerun passed.
+- [dev-irori #119](https://github.com/DeL-TaiseiOzaki/dev-irori/pull/119)
+  merged as `159cee6` and pins `57804e1`. Its main check passed.
+- There is still no 0.3.0 release tag. The account-installed plugin copy and
+  any marketplace installs still hold the runtime from before #11.
+
+In this cloud container: build, the plugin reproducibility check, 59 CLI and
+artifact tests, a dry-run pack, `claude plugin validate` (2.1.351) and stdio
+probes of the plugin under Node 22 and 24 ran. The image defaults to Node
+22; put its preinstalled Node 24 first on `PATH` for build and tests.
+`npm run test:irori` was not run. No real irori desktop, vault, provider,
+Remote Control session or Duet request was used.
+
+Next steps:
+
+1. Update the plugin on the person's side. Refresh the `irori-tools`
+   marketplace install. Replace the account copy with a ZIP of
+   `integrations/claude-plugin` at `57804e1`. `npm run build:integrations`
+   produces `irori-claude-0.3.0.zip` for this.
+2. On the irori computer, run the local Claude trial from the 2026-12-17
+   personal-agent storage entry. Use a disposable Knowledge vault and the
+   `irori-claude` connection, with file editing on and native jobs off.
+3. Start a Claude Code session there with the plugin enabled and connect it
+   with Remote Control. From the Claude mobile app, list vaults, read a saved
+   note and save one. Check forwarded permission prompts and the failure
+   message while irori is stopped.
+4. Send the same request through Duet to that session. Record whether the
+   plugin tools are available and whether the result returns to Duet.
+5. Keep the directory submission on hold until the organization is
+   verified. See [the directory guide](docs/CLAUDE-DIRECTORY.md).
+
+For a cloud session to run commands on the irori computer, the owner must
+offer a folder there through Remote Control. The folder must not be hidden
+or inside a hidden directory. No merge, release, provider run, account
+change or external submission is authorized beyond what the owner requested.
+
 ## 2026-12-17 — Cloud sessions cannot reach irori; Remote Control is the phone route to try
 
 This session ran in an Anthropic-hosted cloud Claude Code session. The local
