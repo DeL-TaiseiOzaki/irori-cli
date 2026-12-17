@@ -100,11 +100,20 @@ export function createCli(
   signal?: AbortSignal,
   binding?: ConnectionSelection,
   selection?: ConnectionSelection,
+  runtime?: { version: string; command: string },
 ) {
-  const { version } = JSON.parse(
-    readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
-  ) as { version: string };
-  const executable = `${quoteWord(process.execPath)} ${quoteWord(fileURLToPath(new URL('./main.js', import.meta.url)))}`;
+  // A directory plugin may split this factory across modules. Its entry owns
+  // the version and launch command instead of resolving files beside a chunk.
+  const version =
+    runtime?.version ??
+    (
+      JSON.parse(
+        readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+      ) as { version: string }
+    ).version;
+  const executable =
+    runtime?.command ??
+    `${quoteWord(process.execPath)} ${quoteWord(fileURLToPath(new URL('./main.js', import.meta.url)))}`;
   const selected = selection ?? binding;
   const command = selected?.connectionFile
     ? `${executable} --connection-file ${quoteWord(selected.connectionFile)}`
@@ -156,6 +165,7 @@ export function createCli(
       destructive: true,
       mcp: {
         name: 'irori_jobs_start',
+        title: 'Start a vault-agent task',
         annotations: {
           readOnlyHint: false,
           destructiveHint: true,
@@ -180,6 +190,7 @@ export function createCli(
       output: jobReply,
       mcp: {
         name: 'irori_jobs_get',
+        title: 'Read a vault-agent task',
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
       run: (c) => checked(() => getJob(options(c.globals), c.args.id)),
@@ -192,6 +203,7 @@ export function createCli(
       destructive: true,
       mcp: {
         name: 'irori_jobs_cancel',
+        title: 'Cancel a vault-agent task',
         annotations: {
           readOnlyHint: false,
           destructiveHint: true,
@@ -216,6 +228,7 @@ export function createCli(
       output: jobReply,
       mcp: {
         name: 'irori_jobs_wait',
+        title: 'Wait for a vault-agent task',
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
       run: (c) =>
@@ -233,6 +246,7 @@ export function createCli(
     output: vaultsReply,
     mcp: {
       name: 'irori_vaults_list',
+      title: 'List granted vaults',
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     run: (c) => checked(() => listVaults(options(c.globals))),
@@ -260,6 +274,7 @@ export function createCli(
       output: entriesReply,
       mcp: {
         name: 'irori_files_list',
+        title: 'Browse vault files',
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
       run: (c) =>
@@ -280,6 +295,7 @@ export function createCli(
       output: documentReply,
       mcp: {
         name: 'irori_files_read',
+        title: 'Read a saved vault file',
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
       run: (c) =>
@@ -303,6 +319,7 @@ export function createCli(
       output: searchReply,
       mcp: {
         name: 'irori_files_search',
+        title: 'Search vault Knowledge',
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
       run: (c) =>
@@ -334,6 +351,7 @@ export function createCli(
       destructive: true,
       mcp: {
         name: 'irori_files_write',
+        title: 'Save a Knowledge note',
         annotations: {
           readOnlyHint: false,
           destructiveHint: true,
@@ -377,6 +395,7 @@ export function createCli(
       output: infoReply,
       mcp: {
         name: 'irori_info',
+        title: 'Inspect the irori connection',
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
       run: (c) => checked(() => desktopInfo(options(c.globals))),

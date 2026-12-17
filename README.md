@@ -170,12 +170,17 @@ these commands write that client's configuration. Generated commands use
 the installed Node/CLI paths and selected connection, rather than an
 unpublished npm package. No helper is run automatically.
 
-The local entry point supports desktop clients and vendor-delegated local
-tasks. A local builder also creates a self-contained Claude `.mcpb` and a
-ChatGPT plugin ZIP; see [desktop packages](docs/DESKTOP-PACKAGES.md) for build
-and setup instructions. Actual vendor installation, Duet/Dots device acceptance
-and a remote connector remain separate checks. See
-[the integration guide](docs/INTEGRATIONS.md).
+The source also contains a [Claude directory plugin](docs/CLAUDE-DIRECTORY.md)
+with a generated, self-contained server and `/irori:vaults` skill. It uses the
+fixed connection ID `irori-claude`, created explicitly in irori. Its local MCP
+tools target Claude Code and eligible locally running Cowork sessions. A
+directory listing and access from ordinary chat or Duet remain separate work.
+
+The integration builder packages that Claude plugin as a testing ZIP alongside
+the existing Claude Desktop `.mcpb` and ChatGPT plugin ZIP; see
+[desktop packages](docs/DESKTOP-PACKAGES.md) for build and setup instructions.
+Actual vendor installation, Duet/Dots device acceptance and a remote connector
+remain separate checks. See [the integration guide](docs/INTEGRATIONS.md).
 
 ## Options and structured output
 

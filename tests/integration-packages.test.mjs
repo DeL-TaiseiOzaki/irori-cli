@@ -15,6 +15,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { getMcpConfigForManifest } from '@anthropic-ai/mcpb';
 import { unzipSync } from 'fflate';
 import {
@@ -137,6 +138,7 @@ async function mcpSession(t, config, env) {
     clientInfo: { name: 'integration-package-fixture', version: '1' },
   });
   assert.ok(initialized.result, JSON.stringify(initialized));
+  assert.equal(initialized.result.serverInfo.version, '0.3.0');
   assert.match(initialized.result.instructions, /files search/);
   assert.match(initialized.result.instructions, /Knowledge/);
   assert.match(initialized.result.instructions, /hasDraft/);
@@ -194,7 +196,11 @@ test(
     const built = await buildIntegrations({ out: output });
     assert.deepEqual(
       built.map((item) => item.file),
-      ['irori-jobs-0.3.0.mcpb', 'irori-chatgpt-0.3.0.zip'],
+      [
+        'irori-jobs-0.3.0.mcpb',
+        'irori-chatgpt-0.3.0.zip',
+        'irori-claude-0.3.0.zip',
+      ],
     );
     assert.equal(await readFile(unrelated, 'utf8'), 'Unrelated task evidence.');
     for (const item of built) assert.match(item.sha256, /^[a-f0-9]{64}$/);
@@ -204,13 +210,19 @@ test(
     const chatgptEntries = unzipSync(
       await readFile(path.join(output, built[1].file)),
     );
+    const nativeEntries = unzipSync(
+      await readFile(path.join(output, built[2].file)),
+    );
     const claude = path.join(root, 'Claude extracted with spaces');
     const chatgpt = path.join(root, 'ChatGPT extracted with spaces');
+    const native = path.join(root, 'Claude plugin extracted with spaces');
     await extract(claudeEntries, claude);
     await extract(chatgptEntries, chatgpt);
+    await extract(nativeEntries, native);
     const manifest = json(claudeEntries['manifest.json']);
     const plugin = json(chatgptEntries['plugin.json']);
     const mcp = json(chatgptEntries['mcp.json']);
+    const nativeMcp = json(nativeEntries['.mcp.json']);
     await validateManifests(manifest, plugin, mcp);
 
     await t.test(
@@ -270,6 +282,50 @@ test(
           'irori-chatgpt',
           '--mcp',
         ]);
+      },
+    );
+
+    await t.test(
+      'directory plugin contains auditable runtime and notices without install hooks or node_modules',
+      async () => {
+        const metadata = json(nativeEntries['.claude-plugin/plugin.json']);
+        assert.equal(metadata.name, 'irori');
+        assert.equal(metadata.version, '0.3.0');
+        assert.deepEqual(metadata.network.hosts, ['127.0.0.1']);
+        assert.ok(!metadata.userConfig);
+        assert.ok(nativeEntries['skills/vaults/SKILL.md']);
+        assert.ok(nativeEntries['server/runtime/index.mjs']);
+        assert.match(
+          Buffer.from(
+            nativeEntries['server/runtime/THIRD-PARTY-NOTICES.md'],
+          ).toString('utf8'),
+          /MIT License|MIT LICENSE/,
+        );
+        assert.deepEqual(
+          Buffer.from(nativeEntries.LICENSE),
+          Buffer.from(
+            (await readFile(path.join(repository, 'LICENSE'), 'utf8')).replace(
+              /\r\n/g,
+              '\n',
+            ),
+          ),
+        );
+        assert.ok(Object.keys(nativeEntries).length <= 512);
+        for (const [name, bytes] of Object.entries(nativeEntries)) {
+          assert.doesNotMatch(
+            name,
+            /(?:^|\/)(?:node_modules|bin|hooks|\.env|\.git)(?:\/|$)/,
+          );
+          if (name.endsWith('.png')) continue;
+          assert.ok(bytes.length < 256 * 1024, name);
+          const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+          assert.ok(
+            !text.includes(repository) &&
+              !text.includes(root) &&
+              !text.includes(token),
+            name,
+          );
+        }
       },
     );
 
@@ -361,6 +417,11 @@ test(
       }),
       { mode: 0o600 },
     );
+    await writeFile(
+      path.join(privateDirectory, 'irori-claude.json'),
+      await readFile(descriptorFile),
+      { mode: 0o600 },
+    );
     const env = {
       ...process.env,
       XDG_STATE_HOME: state,
@@ -375,6 +436,7 @@ test(
     for (const [name, directory] of [
       ['Claude', claude],
       ['ChatGPT', chatgpt],
+      ['Claude plugin', native],
     ]) {
       await t.test(
         `${name} extracted bundle lists ten tools and reads/writes through its private desktop grant`,
@@ -391,13 +453,22 @@ test(
                   },
                   pathSeparator: path.sep,
                 })
-              : {
-                  ...mcp.mcpServers.irori,
-                  args: mcp.mcpServers.irori.args.map((arg) =>
-                    arg.replaceAll('${PLUGIN_ROOT}', directory),
-                  ),
-                  cwd: directory,
-                };
+              : name === 'ChatGPT'
+                ? {
+                    ...mcp.mcpServers.irori,
+                    args: mcp.mcpServers.irori.args.map((arg) =>
+                      arg.replaceAll('${PLUGIN_ROOT}', directory),
+                    ),
+                    cwd: directory,
+                  }
+                : {
+                    ...nativeMcp.mcpServers.irori,
+                    command: process.execPath,
+                    args: nativeMcp.mcpServers.irori.args.map((arg) =>
+                      arg.replaceAll('${CLAUDE_PLUGIN_ROOT}', directory),
+                    ),
+                    cwd: directory,
+                  };
           assert.ok(config);
           if (name === 'Claude') assert.equal(config.command, process.execPath);
           const session = await mcpSession(t, config, env);
@@ -406,6 +477,18 @@ test(
             listed.result.tools.map((item) => item.name).sort(),
             expectedTools,
           );
+          for (const tool of listed.result.tools) {
+            assert.ok(tool.title?.length, tool.name);
+            assert.equal(
+              tool.annotations.readOnlyHint,
+              ![
+                'irori_files_write',
+                'irori_jobs_start',
+                'irori_jobs_cancel',
+              ].includes(tool.name),
+              tool.name,
+            );
+          }
           const result = toolData(
             await session.request('tools/call', {
               name: 'irori_info',
@@ -443,11 +526,43 @@ test(
             JSON.stringify(result) + session.stderr(),
             new RegExp(token),
           );
+          if (name === 'Claude plugin') {
+            const before = requests.length;
+            const invalid = await session.request('tools/call', {
+              name: 'irori_files_read',
+              arguments: { vault: 42, path: document.path },
+            });
+            assert.ok(
+              invalid.error || invalid.result?.isError,
+              JSON.stringify(invalid),
+            );
+            const switched = await session.request('tools/call', {
+              name: 'irori_files_read',
+              arguments: {
+                vault: 'fixture-vault',
+                path: document.path,
+                connection: 'another-grant',
+              },
+            });
+            assert.ok(
+              switched.error || switched.result?.isError,
+              JSON.stringify(switched),
+            );
+            assert.equal(
+              requests.length,
+              before,
+              'Invalid input and connection switching never reach the host.',
+            );
+          }
         },
       );
     }
     for (const route of ['/v1/vaults', '/v1/files/read', '/v1/files/write'])
-      assert.equal(requests.filter((value) => value === route).length, 2, route);
+      assert.equal(
+        requests.filter((value) => value === route).length,
+        3,
+        route,
+      );
 
     await t.test(
       'launcher rejects an unsupported runtime and reports a missing payload without protocol noise',
@@ -482,6 +597,26 @@ test(
           pathSeparator: path.sep,
         });
         assert.equal(missingConfig, undefined);
+        const nativeLauncher = path.join(native, 'server/main.mjs');
+        const unsupportedNative = await subprocess(process.execPath, [
+          '--input-type=module',
+          '-e',
+          'Object.defineProperty(process.versions,"node",{value:"25.0.0"});await import(process.argv[1])',
+          pathToFileURL(nativeLauncher).href,
+        ]);
+        assert.equal(unsupportedNative.code, 2);
+        assert.equal(unsupportedNative.stdout, '');
+        assert.match(unsupportedNative.stderr, /\^24\.15\.0 \|\| >=26\.0\.0/);
+        await writeFile(
+          path.join(missing, 'main.mjs'),
+          await readFile(nativeLauncher),
+        );
+        const brokenNative = await subprocess(process.execPath, [
+          path.join(missing, 'main.mjs'),
+        ]);
+        assert.equal(brokenNative.code, 1);
+        assert.equal(brokenNative.stdout, '');
+        assert.match(brokenNative.stderr, /Reinstall the complete plugin/);
       },
     );
 

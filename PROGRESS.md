@@ -1,5 +1,51 @@
 # Progress
 
+## 2026-12-17: Claude source plugin implemented; directory acceptance remains
+
+This resumes and supersedes the implementation status in the checkpoint below.
+CLI 0.3.0 remains unpublished on `feat/personal-agent-storage`;
+[PR #8](https://github.com/DeL-TaiseiOzaki/irori-cli/pull/8) remains open. The
+paired desktop [PR #483](https://github.com/DeL-TaiseiOzaki/irori/pull/483) also
+remains open. Its run `49906156715` is now fully green, including macOS
+packaging after retry and the aggregate Desktop CI gate.
+
+The tracked `integrations/claude-plugin/` folder now contains the Claude
+manifest, local MCP entry, `/irori:vaults` skill, setup/privacy text, MIT
+license, existing irori icon and generated JavaScript runtime. It binds to
+the explicitly created `irori-claude` grant, with file access and native jobs
+selected independently. All ten MCP tools now have titles. The integration
+builder preserves the MCPB/ChatGPT packages and adds `irori-claude-0.3.0.zip`
+for testing; directory distribution reads the tracked GitHub folder instead.
+See [the directory guide](docs/CLAUDE-DIRECTORY.md).
+
+Verification in this resumed session:
+
+- CLI build and reproducible plugin check passed. The full CLI/artifact suite
+  passed 58/58 with no skips on the final rerun, including all three extracted
+  clients; actual-irori compatibility passed 3/3 with disposable fixtures and
+  no provider execution.
+- Claude 2.1.348's local plugin validator passed with no warnings. Its advice
+  about a marketplace install line remains inapplicable until a real route
+  exists; no install URL has been invented.
+- A CRLF checkout fixture with 465 converted text files passed the plugin
+  reproducibility check. Input hashes use canonical UTF-8/LF text. The plugin
+  folder has 448 files, about 4.21 MB including the existing 1.7 MB brand PNG;
+  the largest code file is about 230 KiB.
+- The prior Windows deadline test now deterministically separates a stalled
+  metadata preflight (zero accepted POSTs) from an accepted mutation with an
+  incomplete reply (exactly one POST). It retains the 50 ms shared deadline,
+  exact no-retry counts, cancellation and token-redaction assertions. CLI CI
+  checks the generated plugin and suites on Linux, macOS and Windows.
+- Disposable build probes confirmed that source drift fails check mode without
+  repairing files, and symlinked build directories are refused before writing.
+
+This is local source/package validation, not a directory listing or actual
+Claude Code/Cowork installation. Public privacy-policy/contact verification,
+portal review and real-client acceptance remain open. The local MCP route
+does not establish ordinary cloud-chat or Duet/Dots reachability. No native
+provider, mobile/cloud delegation, merge, release or external submission was
+performed.
+
 ## [2026-12-17-064603](.local/agents/checkpoints/2026-12-17-064603.md)
 
 ## Personal-agent storage and Claude directory checkpoint

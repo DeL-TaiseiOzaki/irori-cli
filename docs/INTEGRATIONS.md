@@ -10,10 +10,12 @@ Vendor desktop/mobile installation remains unverified.
 See the [implementation plan](plans/002-incur-desktop-jobs.md) and [README](../README.md).
 
 For discovery by searching inside Claude, use the current
-[directory publication route](research/2026-12-17-claude-directory.md).
-New MCPB directory submissions are no longer accepted. A plugin bundle's
-local server also has different execution support from a separately installed
-Desktop connector; account sync alone does not establish cloud access.
+[Claude directory plugin](CLAUDE-DIRECTORY.md). Its tracked source folder and
+testing ZIP are implemented, while actual vendor installation, portal
+validation and listing remain pending. New MCPB directory submissions are no
+longer accepted. A plugin bundle's local server has different execution
+support from a separately installed Desktop connector; account sync alone
+does not establish cloud access.
 
 ## The intended experience
 
@@ -41,6 +43,7 @@ offline delivery is not implied by a persistent connection.
 | Surface | Documented integration mechanism | irori route | Evidence still needed |
 | --- | --- | --- | --- |
 | Claude Desktop chat | A local MCP desktop extension, installable as `.mcpb` | Built MCPB → bundled incur MCP → desktop session | Real desktop installation and file-picker/runtime behavior |
+| Claude Code and locally running Cowork | A Claude plugin with a local command-based MCP server | Tracked `integrations/claude-plugin` source or testing ZIP → bound `irori-claude` connection | Real install/sync, compatible local Node, descriptor/loopback access, and portal checks before listing |
 | ChatGPT Desktop local work | A plugin with local skills/programs or a local stdio MCP server | Built local plugin ZIP → bundled incur MCP → desktop session | Real local thread, GUI PATH and marketplace caching; public submission eligibility |
 | Claude Duet | Connected apps/plugins, and delegation to Claude Code/Cowork sessions | Duet → a permitted local Claude Code session → CLI | That session's machine, local tools and permissions; direct local-MCP inheritance is unverified |
 | Claude Cowork on web/mobile | Cloud tasks can reach local connectors and plugins through the open Desktop app | Cowork → Desktop-backed local MCP → the same irori connection | Actual MCPB/plugin availability in that Cowork task and the result returned to Duet |
@@ -72,6 +75,12 @@ on the desktop. This is another route to verify with Duet's Cowork delegation;
 it does not establish that Duet directly inherits every local connector.
 [Cowork across surfaces](https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile).
 
+That Desktop-backed route is separate from the plugin command-server loader.
+Claude's plugin matrix starts a local server in Code or a Cowork session
+running on the person's computer, while ordinary chat skips it. The new
+plugin provides that local route, not a proven registration with the Desktop
+bridge. [Plugin support](https://claude.com/docs/plugins/platform-support).
+
 Dots documents connecting a computer from its profile, then coordinating local
 ChatGPT/Codex tasks from other devices. The connection requires the computer
 online with ChatGPT open. Access to plugins depends on the execution environment;
@@ -89,12 +98,16 @@ the local-task route must be tested separately from cloud connector access.
 3. On this same computer run `irori-cli --connection <name> info --json`.
    For a custom app profile, use the absolute descriptor path shown in
    settings with `--connection-file`. No token is pasted into chat.
-4. Configure a local stdio MCP client with the installed absolute Node/CLI
-   paths and `--connection <name> --mcp`, or let a local task call the CLI.
+4. For the Claude plugin, use the exact connection ID `irori-claude`, ensure
+   compatible `node` is available to the local host, and follow
+   [its setup guide](CLAUDE-DIRECTORY.md). For manual stdio clients, configure
+   the installed absolute Node/CLI paths and `--connection <name> --mcp`, or
+   let a local task call the CLI.
    The README contains the exact configuration shape. incur offers explicit
    `mcp add` / `skills add` helpers for supported clients, but no settings
-   are changed automatically. The [package builder](DESKTOP-PACKAGES.md) supplies a Claude `.mcpb` and
-   a generic ChatGPT ZIP; installation is still a real-device acceptance step.
+   are changed automatically. The [package builder](DESKTOP-PACKAGES.md)
+   supplies a Claude plugin ZIP, a Claude `.mcpb` and a generic ChatGPT ZIP;
+   installation is still a real-device acceptance step.
 5. Inspect granted vaults and their layer roots first. Search saved Knowledge,
    read a file and retain its vault ID/path/hash, then save an authorized
    Markdown note with create mode or the expected hash. Check conflicts and
