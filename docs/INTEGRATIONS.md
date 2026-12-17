@@ -1,21 +1,18 @@
 # Desktop and Personal-agent integration
 
-Status: updated on 2026-12-17. The 0.3 source adds vault discovery and saved-file
-access with irori 0.3.56 preview 1 or later; these paired versions are not yet
-published. Persistent local connections, native jobs, incur CLI and stdio MCP
+The 0.3 CLI source adds vault discovery and saved-file access with
+[irori 0.3.56 preview 1](https://github.com/DeL-TaiseiOzaki/irori/releases/tag/v0.3.56-preview.1)
+or later. Persistent local connections, native jobs, incur CLI and stdio MCP
 are published in CLI 0.2 with irori 0.3.54 preview 1 or later. The older CLI
 0.1 uses an active irori run.
 Local package generation is described in [DESKTOP-PACKAGES](DESKTOP-PACKAGES.md).
 Vendor desktop/mobile installation remains unverified.
 See the [implementation plan](plans/002-incur-desktop-jobs.md) and [README](../README.md).
 
-For discovery by searching inside Claude, use the current
-[Claude directory plugin](CLAUDE-DIRECTORY.md). Its tracked source folder and
-testing ZIP are implemented, while actual vendor installation, portal
-validation and listing remain pending. New MCPB directory submissions are no
-longer accepted. A plugin bundle's local server has different execution
-support from a separately installed Desktop connector; account sync alone
-does not establish cloud access.
+For the local vault tools, add the [irori-tools marketplace](CLAUDE-DIRECTORY.md)
+in Claude. The default directory blocks the local server and executable
+files for publishers without Verified organization status. Installing the
+plugin on a Claude account does not itself connect cloud sessions to irori.
 
 ## The intended experience
 
@@ -43,7 +40,7 @@ offline delivery is not implied by a persistent connection.
 | Surface | Documented integration mechanism | irori route | Evidence still needed |
 | --- | --- | --- | --- |
 | Claude Desktop chat | A local MCP desktop extension, installable as `.mcpb` | Built MCPB → bundled incur MCP → desktop session | Real desktop installation and file-picker/runtime behavior |
-| Claude Code and locally running Cowork | A Claude plugin with a local command-based MCP server | Tracked `integrations/claude-plugin` source or testing ZIP → bound `irori-claude` connection | Real install/sync, compatible local Node, descriptor/loopback access, and portal checks before listing |
+| Claude Code and locally running Cowork | A Claude plugin with a local command-based MCP server | `irori@irori-tools` or testing ZIP → bound `irori-claude` connection | GUI install/sync, compatible local Node and descriptor/loopback access |
 | ChatGPT Desktop local work | A plugin with local skills/programs or a local stdio MCP server | Built local plugin ZIP → bundled incur MCP → desktop session | Real local thread, GUI PATH and marketplace caching; public submission eligibility |
 | Claude Duet | Connected apps/plugins, and delegation to Claude Code/Cowork sessions | Duet → a permitted local Claude Code session → CLI | That session's machine, local tools and permissions; direct local-MCP inheritance is unverified |
 | Claude Cowork on web/mobile | Cloud tasks can reach local connectors and plugins through the open Desktop app | Cowork → Desktop-backed local MCP → the same irori connection | Actual MCPB/plugin availability in that Cowork task and the result returned to Duet |

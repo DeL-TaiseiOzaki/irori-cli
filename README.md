@@ -170,11 +170,17 @@ these commands write that client's configuration. Generated commands use
 the installed Node/CLI paths and selected connection, rather than an
 unpublished npm package. No helper is run automatically.
 
-The source also contains a [Claude directory plugin](docs/CLAUDE-DIRECTORY.md)
-with a generated, self-contained server and `/irori:vaults` skill. It uses the
-fixed connection ID `irori-claude`, created explicitly in irori. Its local MCP
-tools target Claude Code and eligible locally running Cowork sessions. A
-directory listing and access from ordinary chat or Duet remain separate work.
+### Install the Claude plugin from GitHub
+
+In Claude, open **Customize → Plugins → Add → Add marketplace → Add from a
+repository**. Enter `DeL-TaiseiOzaki/irori-cli`, then select `irori` from
+**irori-tools**. This adds the project's own marketplace. The local plugin
+is currently blocked from Anthropic's default directory.
+
+In irori, create the connection ID `irori-claude` for the vaults you want
+to share. Keep irori running and use `/irori:vaults` in Claude Code or a
+Cowork session running on the same computer. The plugin includes the server
+and requires a compatible Node on PATH. See [setup and directory eligibility](docs/CLAUDE-DIRECTORY.md).
 
 The integration builder packages that Claude plugin as a testing ZIP alongside
 the existing Claude Desktop `.mcpb` and ChatGPT plugin ZIP; see

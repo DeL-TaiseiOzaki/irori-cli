@@ -1,0 +1,14 @@
+{
+  "name": "irori-tools",
+  "description": "Connect Claude to the vaults you choose in irori Desktop.",
+  "owner": {
+    "name": "DeL-TaiseiOzaki"
+  },
+  "plugins": [
+    {
+      "name": "irori",
+      "source": "./integrations/claude-plugin",
+      "description": "Browse granted local irori vaults, search Knowledge, save Markdown notes and delegate tasks to a vault agent."
+    }
+  ]
+}

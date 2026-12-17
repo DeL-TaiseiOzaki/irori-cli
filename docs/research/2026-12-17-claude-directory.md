@@ -1,5 +1,10 @@
 # Claude directory publication for irori
 
+**Later portal evidence.** The [installation and eligibility guide](../CLAUDE-DIRECTORY.md)
+records the validation of `6d44958`. The portal requires a Verified
+organization to list this local server. The research below predates that
+validation and the repository marketplace.
+
 Checked on 2026-12-17 JST against Anthropic's developer documentation. This
 report targets discovery and installation inside Claude, rather than a file
 the person imports manually. No portal draft, submission, account connection
