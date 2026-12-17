@@ -13,13 +13,18 @@ available as `/irori:vaults`; the tool names below may carry a host namespace.
 2. If tools are unavailable, check the execution surface. This plugin's local
    MCP server works in Claude Code and eligible Cowork sessions running on the
    person's computer. A skill appearing in chat does not establish local tool
-   access. Explain the missing local execution route; do not treat a cloud
-   computer as the person's irori computer.
-3. If irori or the connection is unavailable, ask the person to keep irori
-   running on that same computer and create the connection ID `irori-claude`
-   in Settings → Agents → External tools. They choose the workspace, vaults,
-   file access and native-job permission there. These grants are independent;
-   existing or metadata-only connections do not gain file access automatically.
+   access. An account-installed plugin also syncs into cloud sessions, where
+   its server runs on the cloud computer and cannot reach irori. There, a
+   failed server or missing connection means the session is on the wrong
+   computer. Do not ask the person to create a connection for it. Suggest a
+   Claude Code session on the irori computer, which they can drive from a
+   phone or browser with Remote Control.
+3. If irori or the connection is unavailable in a session on the person's
+   computer, ask them to keep irori running there and create the connection
+   ID `irori-claude` in Settings → Agents → External tools. They choose the
+   workspace, vaults, file access and native-job permission there. These
+   grants are independent; existing or metadata-only connections do not gain
+   file access automatically.
 4. Browse visible entries with `irori_files_list`, following `nextOffset` for
    additional pages. Search saved Knowledge with `irori_files_search`. It does
    not search Schema or Contents; a container without Knowledge has no

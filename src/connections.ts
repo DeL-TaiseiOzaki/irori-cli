@@ -121,7 +121,7 @@ export async function readConnectionFile(file: string): Promise<unknown> {
   if (!canonical)
     throw new CliError(
       'CONNECTION',
-      `No saved connection named "${name}". Create a desktop connection in irori or save an active agent-run bridge.`,
+      `No saved connection named "${name}" on this computer. Create a desktop connection in irori on this computer or save an active agent-run bridge.`,
     );
   let handle;
   try {
@@ -137,7 +137,7 @@ export async function readConnectionFile(file: string): Promise<unknown> {
   } catch {
     throw new CliError(
       'CONNECTION',
-      `Cannot open connection "${name}". Create a desktop connection in irori or save an active agent-run bridge.`,
+      `Cannot open connection "${name}" on this computer. Create a desktop connection in irori on this computer or save an active agent-run bridge.`,
     );
   }
   try {
