@@ -159,6 +159,23 @@ test('an absolute descriptor file overrides the default named state location', a
   assert.equal(relative.code, 2);
 });
 
+test('a missing named connection is reported for the computer running the client', async (t) => {
+  const root = await fixture(t);
+  const withDirectory = path.join(root, 'private-state');
+  await mkdir(withDirectory, { mode: 0o700 });
+  for (const directory of [path.join(root, 'absent-state'), withDirectory]) {
+    const result = await cli(
+      ['--connection', 'irori-claude', 'info', '--json'],
+      { env: { IRORI_CLI_CONFIG_DIR: directory } },
+    );
+    assert.equal(result.code, 3, result.stdout + result.stderr);
+    const error = JSON.parse(result.stdout);
+    assert.equal(error.code, 'CONNECTION');
+    assert.match(error.message, /"irori-claude\.json" on this computer\./);
+    assert.match(error.message, /in irori on this computer/);
+  }
+});
+
 test('submit forwards a stable intent exactly once and resolves only a granted vault', async (t) => {
   const fixture = await desktop(t, ({ method, route, body }, response) => {
     if (route === '/v1/info')

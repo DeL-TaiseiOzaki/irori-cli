@@ -73,10 +73,30 @@ that computer's descriptor and loopback service; a cloud or sandbox computer
 does not inherit them from the plugin.
 [Platform support](https://claude.com/docs/plugins/platform-support).
 
-For Duet or direct cloud use, verify a supported vendor Desktop/delegation
-route or implement a separately authorized remote connector/device transport.
-Directory installation alone is not that transport. This plugin does not add
-a relay, remote listener, OAuth service or offline delivery.
+A plugin installed on the claude.ai account syncs into Cowork, cloud and
+terminal Claude Code sessions as `irori@synced`. In a cloud session the
+command server starts on the cloud computer. It finds no descriptor there
+and cannot reach the person's loopback service. On 2026-12-17 an
+account-uploaded 0.3.0 copy behaved this way in an Anthropic-hosted cloud
+session: the skill loaded, and the server exited at the Node version check
+under the image's default Node 22. Started with the image's Node 24, it
+listed all ten tools and `irori_info` reported a missing connection.
+[Synced plugins](https://code.claude.com/docs/en/plugins/loading#plugins-synced-from-claude-ai).
+
+[Remote Control](https://code.claude.com/docs/en/remote-control) is the
+documented way to use a session on the person's computer from claude.ai/code
+or the Claude mobile app. The session keeps running locally with its MCP
+servers, so the plugin can reach irori through it. The computer must stay
+awake with Claude Code running; Team and Enterprise owners must enable the
+feature. This route has not yet been tested with irori.
+
+For Duet, its help says it can message a Claude Code session on the
+person's computer, possibly after limiting the chat to trusted devices. It
+does not say whether that session's plugin tools are available. Verify that
+route, or implement a separately authorized remote connector/device
+transport. Directory installation alone is not that transport. This plugin
+does not add a relay, remote listener, OAuth service or offline delivery.
+[Duet delegation](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet).
 
 ## Public directory eligibility
 

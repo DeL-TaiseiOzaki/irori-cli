@@ -41,6 +41,8 @@ offline delivery is not implied by a persistent connection.
 | --- | --- | --- | --- |
 | Claude Desktop chat | A local MCP desktop extension, installable as `.mcpb` | Built MCPB → bundled incur MCP → desktop session | Real desktop installation and file-picker/runtime behavior |
 | Claude Code and locally running Cowork | A Claude plugin with a local command-based MCP server | `irori@irori-tools` or testing ZIP → bound `irori-claude` connection | GUI install/sync, compatible local Node and descriptor/loopback access |
+| Claude Code through Remote Control | claude.ai/code or the Claude mobile app drives a Claude Code session that runs on the person's computer | Phone or browser → Remote Control → local Claude Code with the plugin → `irori-claude` connection | A real phone request with irori running; Remote Control enabled for the plan or organization |
+| Claude Code cloud sessions | Account-installed plugins sync in, but their command servers run on the cloud computer | None: that computer has no irori or descriptor | Observed 2026-12-17: the tools fail there. Use Remote Control instead |
 | ChatGPT Desktop local work | A plugin with local skills/programs or a local stdio MCP server | Built local plugin ZIP → bundled incur MCP → desktop session | Real local thread, GUI PATH and marketplace caching; public submission eligibility |
 | Claude Duet | Connected apps/plugins, and delegation to Claude Code/Cowork sessions | Duet → a permitted local Claude Code session → CLI | That session's machine, local tools and permissions; direct local-MCP inheritance is unverified |
 | Claude Cowork on web/mobile | Cloud tasks can reach local connectors and plugins through the open Desktop app | Cowork → Desktop-backed local MCP → the same irori connection | Actual MCPB/plugin availability in that Cowork task and the result returned to Duet |
@@ -58,6 +60,14 @@ local-MCP submissions require an approved submitting organization; a local
 development marketplace is a separate testing route. Desktop-only plugins
 cannot simply be mentioned in a mobile thread. [Desktop-only distribution](https://developers.openai.com/plugins/deploy/desktop-only),
 [plugin packaging and local marketplaces](https://developers.openai.com/plugins/build/plugins).
+
+Remote Control connects claude.ai/code or the Claude mobile app to a Claude
+Code session running on the person's computer. Its MCP servers and tools stay
+available, so the Claude plugin's local server can reach irori. The computer
+must stay awake with Claude Code running. A cloud session is a different
+computer, even when the account's plugins sync into it.
+[Remote Control](https://code.claude.com/docs/en/remote-control),
+[synced plugins](https://code.claude.com/docs/en/plugins/loading#plugins-synced-from-claude-ai).
 
 Duet can address Claude Code sessions and may require trusted-device access
 for a session on the person's computer. Its Mac app also has a separate
@@ -212,9 +222,9 @@ check them before choosing production hosting.
    preservation through the same CLI/MCP and packaged entry points.
 3. **One real local surface, then Personal-agent delegation.** Test a desktop
    extension or local plugin with a disposable vault; label fixture checks
-   separately from real native-agent acceptance. Test a phone request through Duet's
-   local Claude Code session or Desktop-backed Cowork connector, and through
-   a dot's connected computer. Verify
+   separately from real native-agent acceptance. Test a phone request through
+   Remote Control first, then through Duet's local Claude Code session or
+   Desktop-backed Cowork connector, and through a dot's connected computer. Verify
    permissions, interruptions and a result returned to the original thread.
 4. **Remote connector if needed.** Add a separately authenticated device
    transport and cloud MCP entry point, then test device-offline and duplicate

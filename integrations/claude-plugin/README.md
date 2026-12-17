@@ -56,6 +56,14 @@ or syncing this plugin does not itself connect a cloud computer, Duet or a
 phone to irori. Those routes need separate connection and real-client checks.
 See [Claude's platform support](https://claude.com/docs/plugins/platform-support).
 
+A plugin installed on your Claude account also syncs into cloud sessions,
+such as Claude Code on the web. There the server starts on the cloud
+computer, which has neither irori nor your connection, so its tools fail.
+To reach irori from a phone or browser, run a Claude Code session on the
+irori computer and connect to it with [Remote Control](https://code.claude.com/docs/en/remote-control).
+That session runs locally, so this plugin's server can reach irori. The
+computer must stay awake with irori and Claude Code running.
+
 The server exposes ten typed tools: `irori_info`, `irori_vaults_list`,
 `irori_files_list`, `irori_files_read`, `irori_files_search`,
 `irori_files_write`, `irori_jobs_start`, `irori_jobs_get`, `irori_jobs_wait`
@@ -88,6 +96,10 @@ vaults when verifying the plugin.
 - **Connection missing or offline:** start irori and create the exact ID
   `irori-claude` in the same profile the local process reads. Use the explicit
   environment setting above for a custom profile.
+- **Tools fail in a cloud session:** the server is running on the cloud
+  computer, not the one with irori. Creating a connection does not help
+  there. Use a session on the irori computer, locally or through Remote
+  Control.
 - **Metadata works but files or jobs are refused:** inspect the connection's
   separate file/job grants in irori. To change a grant, revoke and recreate
   it; installing a plugin does not expand it.

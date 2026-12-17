@@ -1,5 +1,54 @@
 # Progress
 
+## 2026-12-17 — Cloud sessions cannot reach irori; Remote Control is the phone route to try
+
+This session ran in an Anthropic-hosted cloud Claude Code session. The local
+Claude trial below needs the computer that runs irori. Remote Control offered
+no usable folder on that computer, so the trial remains open.
+
+The account-installed 0.3.0 plugin was synced into this cloud session. Its
+`/irori:vaults` skill loaded. The server started on the cloud computer and
+exited at the Node check under the image's default Node 22.23.5. The client
+reported only a closed MCP connection. Under the image's Node 24.22.3 it
+listed ten tools. `irori_info` then reported a missing `irori-claude`
+connection, which told the agent to create the connection. That advice is
+wrong for a cloud computer, which has no irori and no descriptor.
+
+Branch `fix/cloud-synced-plugin-guidance` changes the following:
+
+- The skill tells the agent that a failure in a cloud session means the
+  session is on the wrong computer. It stops asking for a new connection and
+  suggests a session on the irori computer, which can be driven through
+  Remote Control.
+- Missing-connection errors now say "on this computer". The plugin runtime
+  was regenerated. Only that message and the hashed chunk names changed.
+- The plugin README, [directory guide](docs/CLAUDE-DIRECTORY.md) and
+  [integration routes](docs/INTEGRATIONS.md) cover account sync into cloud
+  sessions. They add [Remote Control](https://code.claude.com/docs/en/remote-control)
+  as the documented route from a phone or browser to a local Claude Code
+  session. Its MCP servers stay available there. Duet's help says it can
+  message a session on the person's computer, but not whether that session's
+  plugin tools are available.
+
+Build, the plugin reproducibility check, 59 CLI and artifact tests, a dry-run
+pack, and `claude plugin validate` (2.1.351) on the marketplace and plugin
+folder all passed. The regenerated server was probed in the cloud container
+under Node 22 and Node 24. `npm run test:irori` was not run because the
+transport did not change. No real irori, vault, provider or Remote Control
+session was used.
+
+1. After this merges, update the marketplace install and the account copy.
+   The account copy still holds the earlier 0.3.0 runtime. Then run the
+   local Claude trial from the entry below.
+2. On the irori computer, start a Claude Code session in a folder with the
+   plugin enabled and connect it with Remote Control. From the Claude mobile
+   app's Code tab, list vaults, read a saved disposable note and save one.
+   Check forwarded permission prompts, then stop irori and check that the
+   failure is reported clearly.
+3. Then send the same request through Duet to that session. Record whether
+   the plugin tools are available and whether the result returns to Duet.
+4. Keep the directory submission on hold, as described below.
+
 ## 2026-12-17 — Personal-agent storage merged. Next step is a local Claude trial
 
 A personal agent can use one irori connection to work across separately

@@ -2,7 +2,7 @@ import { createRequire as __iroriCreateRequire } from 'node:module'; const requi
 import {
   desktopInfo,
   request
-} from "./chunk-ZNFH2ANR.mjs";
+} from "./chunk-QGKXSISU.mjs";
 import {
   CliError
 } from "./chunk-MKNQNQAK.mjs";
