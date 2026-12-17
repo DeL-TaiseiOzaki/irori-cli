@@ -243,6 +243,27 @@ export async function validateClaudePlugin() {
     throw Error(
       'Claude plugin identity, license and version must match this release.',
     );
+  // Claude's schema check accepts a well-formed source path even if it does
+  // not exist. Keep the catalog pointed at the same folder we package and run.
+  const marketplace = JSON.parse(
+    await readFile(
+      path.join(repository, '.claude-plugin/marketplace.json'),
+      'utf8',
+    ),
+  );
+  const entries = marketplace.plugins.filter(
+    (item) => item.name === manifest.name,
+  );
+  const source =
+    './' + normalized(path.relative(repository, claudePluginDirectory));
+  if (
+    marketplace.name !== 'irori-tools' ||
+    entries.length !== 1 ||
+    entries[0].source !== source
+  )
+    throw Error(
+      `The irori-tools marketplace must list ${manifest.name} exactly once from ${source}.`,
+    );
   const config = JSON.parse(
     await readFile(path.join(claudePluginDirectory, '.mcp.json'), 'utf8'),
   );
@@ -311,7 +332,12 @@ export async function validateClaudePlugin() {
     bytes += data.length;
     largest = Math.max(largest, data.length);
   }
-  return { files: files.length, bytes, largestFileBytes: largest };
+  return {
+    marketplace: `${manifest.name}@${marketplace.name}`,
+    files: files.length,
+    bytes,
+    largestFileBytes: largest,
+  };
 }
 
 export async function buildClaudePlugin({ check = false } = {}) {
